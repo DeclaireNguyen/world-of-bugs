@@ -626,7 +626,7 @@ function judge(n) {
       }
       caught++;
       b.dead = true;
-      G.fly.push({ b, t: 0, life: 0.38, x0: b.x, y0: b.y });
+      G.fly.push({ b, t: 0, life: 0.5, x0: b.x, y0: b.y });
       if (b.type !== 'coin') album.add((G.map || CFG.MAPS[0]).id, b.type, b.shiny);
       if (b.type === 'coin') {
         coinCaught = true;
@@ -1868,12 +1868,48 @@ function drawAlbum() {
       ctx.font = '800 15px system-ui, -apple-system, Segoe UI, sans-serif';
       ctx.fillText('×' + e.n, cx, cy + 34);
     }
+    // shiny badge: a golden star in the card's corner once this bug was caught shiny
+    if (known && e.shiny) {
+      const sx = cx + cw / 2 - 22, sy = cy - ch / 2 + 22;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.fillStyle = '#ffd75e';
+      ctx.strokeStyle = 'rgba(120,90,0,0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rr = i % 2 === 0 ? 9 : 4;
+        const a = -Math.PI / 2 + i * Math.PI / 5;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
   });
 
   const total = keys.length, got = keys.filter(k => album.has(mapId, k)).length;
+  const shinyGot = keys.filter(k => { const e = album.entry(mapId, k); return e && e.shiny; }).length;
   ctx.fillStyle = C.white;
   ctx.font = '800 20px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText(got + ' / ' + total, CFG.BASE_W / 2, 560);
+  ctx.fillText(got + ' / ' + total, CFG.BASE_W / 2 - 54, 560);
+  // shiny tally: star icon + "n / total"
+  ctx.save();
+  ctx.translate(CFG.BASE_W / 2 + 46, 560);
+  ctx.fillStyle = '#ffd75e';
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const rr = i % 2 === 0 ? 9 : 4;
+    const a = -Math.PI / 2 + i * Math.PI / 5;
+    if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.white;
+  ctx.textAlign = 'left';
+  ctx.font = '800 20px system-ui, -apple-system, Segoe UI, sans-serif';
+  ctx.fillText(' ' + shinyGot + ' / ' + total, 12, 1);
+  ctx.restore();
 
   // back glyph
   ctx.strokeStyle = C.white; ctx.lineWidth = 4; ctx.lineCap = 'round';
@@ -2061,15 +2097,21 @@ function draw() {
   drawFieldScore();
   for (const n of G.netFade) drawNet(n);
   for (const b of G.bugs) drawBug(b);
-  // caught bugs: a bouncy swell (overshoot then settle a touch smaller), then fade
+  // caught bugs: a quick bouncy swell, a tiny settle, then hold that size while it fades
   for (const f of G.fly) {
     const k = f.t / f.life;
-    const swell = Math.sin(Math.PI * Math.min(1, k * 1.1));
+    let scale;
+    if (k < 0.12) {
+      const u = k / 0.12;                     // fast ease-out rise to the peak
+      scale = 1 + 0.5 * (1 - (1 - u) * (1 - u));
+    } else if (k < 0.35) {
+      const u = (k - 0.12) / 0.23;            // tiny settle back for the bounce
+      scale = 1.5 - 0.1 * u;
+    } else {
+      scale = 1.4;                           // hold: no more shrinking
+    }
     f.b.x = f.x0; f.b.y = f.y0;
-    drawBug(f.b, {
-      scale: 1 + 0.5 * swell - k * 0.2,
-      alpha: clamp(1 - Math.max(0, k - 0.25) / 0.75, 0, 1),
-    });
+    drawBug(f.b, { scale, alpha: clamp(1 - Math.max(0, k - 0.5) / 0.5, 0, 1) });
   }
   if (G.net) drawNet(G.net);
   drawFx();

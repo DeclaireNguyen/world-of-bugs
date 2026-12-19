@@ -400,7 +400,7 @@ Tiền chỉ được cộng vào ví khi ván kết thúc (cả tiền trong v�
 - **Không chữ**: màn hình dùng icon (đồng tiền, ngôi sao, huy chương, loa).
 - **Feedback**:
   - Hạt bụi bắn ra khi bắt bọ, màu vàng.
-  - Bọ bắt được không biến mất ngay: phình to có nhún (overshoot rồi nhỏ lại một chút), sau đó mờ dần (~0.38 s).
+  - Bọ bắt được không biến mất ngay: to lên nhanh, nhún lại một xíu, giữ nguyên cỡ đó rồi mới mờ dần (~0.5 s).
   - Chữ số nảy lên tại điểm bắt (`+N`).
   - Lưới có bóng đổ đậm dần khi rơi; vòng đếm ngược chạy quanh viền.
   - Rung màn hình nhẹ khi trượt.
@@ -426,6 +426,6 @@ Tiền chỉ được cộng vào ví khi ván kết thúc (cả tiền trong v�
 | `play` | Ván chơi |
 | `over` | **Cùng một menu** với `title` (`drawMenu`), chỉ khác: icon replay thay tam giác play, và hiện điểm ván vừa chơi + tiền nhận được + huy chương; highscore sáng lên khi lập kỷ lục |
 | `shop` | Danh sách buff, giá, level pip; quay về màn hình đã mở nó |
-| `album` | Lưới mọi loại bọ theo từng map: đã bắt thì vẽ đúng hình (kèm số lần, dấu shiny), chưa bắt thì là bóng đen `?`; tab ở trên đổi map |
+| `album` | Lưới mọi loại bọ theo từng map: đã bắt thì vẽ đúng hình (kèm số lần, ngôi sao vàng ở góc nếu đã bắt được shiny), chưa bắt thì là bóng đen `?`; tab ở trên đổi map; dưới cùng có bộ đếm `đã bắt / tổng` và `sao shiny / tổng` |
 
 `G.shopFrom` ghi nhớ shop được mở từ `title` hay `over` để nút quay lại đúng chỗ.
