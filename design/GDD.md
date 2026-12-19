@@ -1,0 +1,397 @@
+# NET DROP — Game Design Document
+
+Tài liệu chi tiết cơ chế, thông số, bọ và buff của bản game hiện tại.
+Mọi con số dưới đây đến từ `src/config.js` và logic trong `game.js`.
+Khi thay đổi cân bằng, cập nhật bảng ở đây cùng lúc.
+
+- Thể loại: hyper-casual arcade / bắt bọ bằng lưới, một hành động duy nhất.
+- Nền tảng: trình duyệt, canvas 2D, không asset ngoài (hình vẽ thủ tục, âm thanh WebAudio tổng hợp).
+- Phiên chơi: 1–3 phút mỗi ván, chơi lại tức thì.
+- Ngôn ngữ trên màn hình: gần như không chữ, chủ yếu dùng icon.
+
+---
+
+## 1. High concept
+
+Người chơi kéo một hình chữ nhật trên đồng cỏ đầy bọ rồi thả lưới xuống.
+Bướm di chuyển theo các quỹ đạo có thể đọc được, nên kỹ năng nằm ở việc **dự đoán vị trí tương lai**
+của bọ và chọn **kích thước lưới** phù hợp:
+
+> **Lưới càng to → bắt càng nhiều nhưng rơi càng chậm. Lưới càng nhỏ → rơi gần như tức thì nhưng phải cực chính xác.**
+
+Không có 3 mạng. Áp lực là **thanh sinh mệnh (energy)**: luôn giảm, giảm nhanh dần theo thời gian,
+hồi lại khi bắt được bọ. Trượt lưới trắng = mất thêm một ít.
+
+Vòng lặp mơ ước: *quét sân → dự đoán → chọn cỡ lưới → thả → nhìn điểm nảy lên → lặp lại.*
+
+---
+
+## 2. Thế giới và khung hình
+
+| Thông số | Giá trị | Ý nghĩa |
+|---|---|---|
+| `BASE_W × BASE_H` | 1000 × 640 | Thế giới logic, được letterbox vào cửa sổ |
+| Tâm sân | (500, 308) | `FIELD_CX`, `FIELD_CY` |
+| Nửa rộng / nửa cao gốc | 448 / 252 | `FIELD_HW`, `FIELD_HH` |
+| `FIELD_GROWTH` | 0.0020 / giây | Sân nở ra theo thời gian sống |
+| `FIELD_MAX_SCALE` | 2.0 | Trần nở |
+| `FIELD_VIEW_MAX` | 0.8 | Trần cứng: sân không bao giờ chiếm quá 80% khung hình |
+| `FIELD_START_SCALE` | 0.72 | Cỡ sân đầu ván — camera giữ sân đúng cỡ này trên màn hình |
+
+- Sân bắt đầu ở tỉ lệ **0.72**, nở dần tới **2.0** (đạt trần sau khoảng 640 giây).
+- **Cỡ sân trên màn hình được giữ cố định**: khi sân nở, camera zoom out tương ứng
+  để sân luôn hiển thị đúng cỡ như lúc đầu, không to ra theo tỉ lệ màn hình.
+  `FIELD_VIEW_MAX` chỉ là trần an toàn.
+- Toạ độ chuột/touch được quy đổi ngược qua zoom (`toWorld`), nên kéo lưới luôn đúng vị trí.
+- Render được scale theo `devicePixelRatio` (tối đa 2) và kích thước cửa sổ.
+
+### Map
+Chọn map ở màn hình title (lưu vào `netdrop_map`). Mỗi map đổi bảng màu và có thể override vài hằng độ khó:
+
+| Map | Tông màu | Ghi chú |
+|---|---|---|
+| `meadow` | xanh cỏ sáng trên nền nâu rêu | map gốc. `roster` đổi cast: beetle → **stick bug**, dragonfly → **grasshopper**. |
+| `night` | xanh đêm tối (`#0d0b1a`), sân xanh thẫm, hoa tím | khó hơn: `SPAWN_DECAY` 0.915, `SPAWN_MIN` 0.24, `DRAIN_BASE` 0.034, `FIELD_GROWTH` 0.0023, `BUG_CAP_PER_WAVE` 2.3. `roster`: fly → **cricket**, bee → **ghostmoth**, dragonfly → **spider**. `bugVariants` chỉ đổi màu moth/butterfly và base speed của beetle. |
+
+Override map được ghi đè trực tiếp lên `CFG` lúc `applyMap`, khôi phục từ bảng `BASE` trong `game.js` khi đổi map.
+Variant bọ không đụng vào `CFG.BUGS`: mỗi con bọ mang bản `stats`/`vc` (màu) riêng lúc spawn.
+
+---
+
+## 3. Cơ chế lưới
+
+### 3.1 Thao tác
+1. Nhấn (pointer down) bên trong sân → bắt đầu: góc A tại điểm nhấn.
+2. Kéo tới điểm đối diện → góc B, hợp thành hình chữ nhật A–B.
+3. Thả tay → lưới rơi sau một **độ trễ phụ thuộc kích thước**.
+4. Lưới rơi xuống, chấm điểm, hồi điểm, rồi biến mất.
+
+Không có cán lưới. Góc B bị giới hạn trong sân và trong bán kính `maxSize` so với A.
+
+Bàn phím (hỗ trợ phụ): `Space`/`Enter` bắt đầu và giữ để phóng to lưới, mũi tên để tinh chỉnh,
+thả phím để thả lưới.
+
+### 3.2 Kích thước
+
+| Thông số | Giá trị |
+|---|---|
+| Cạnh nhỏ nhất | `RECT_MIN` = 40 |
+| Cạnh lớn nhất | `RECT_MAX` = 150 (＋`BUFF_WIDE_BONUS` = 70 khi có buff `wide`) |
+
+- Thả khi `min(w, h) < 40` → lưới bị hủy, không rơi.
+- Kích thước được chuẩn hoá bằng **nửa đường chéo**: `norm = (halfDiag − min) / (max − min)`, kẹp trong [0, 1].
+
+### 3.3 Độ trễ rơi
+
+```
+delay = (DELAY_MIN + (DELAY_MAX − DELAY_MIN) × norm) × (rapid ? BUFF_RAPID_DELAY : 1)
+```
+
+| Thông số | Giá trị |
+|---|---|
+| `DELAY_MIN` | 0.40 s (lưới nhỏ nhất) |
+| `DELAY_MAX` | 1.18 s (lưới lớn nhất) |
+| `BUFF_RAPID_DELAY` | 0.45 (nhân độ trễ khi có buff `rapid`) |
+| `COOLDOWN` | 0.12 s sau khi lưới chạm đất |
+
+Đây là **điểm giao thoa cốt lõi**: lưới to che nhiều diện tích nhưng phải đoán xa hơn; lưới nhỏ gần như tức thời nhưng cần đọc chính xác.
+
+### 3.4 Phán định trúng
+Mỗi con bọ được tính là trong lưới nếu tâm bọ nằm trong hình chữ nhật cộng thêm padding
+`b.r × CATCH_FUDGE` (0.5) về mọi phía.
+
+- `NEAR_MISS_MARGIN` = 16: khoảng cách 16px quanh lưới được coi là "suýt trúng" → có hiệu ứng + âm tick, nhưng vẫn tính là trượt.
+
+### 3.5 Hạng độ chính xác
+Đã bỏ. Mỗi bọ bắt được ăn đủ điểm gốc, không còn hệ số theo vị trí trong lưới.
+Hiệu ứng khi lưới rơi: bắt bọ thường → vòng vàng; chỉ bắt bọ buff → màu của buff; chỉ bắt coin → vàng đồng.
+
+---
+
+## 4. Điểm số
+
+**Điểm = số bọ bắt được trong ván.** Mỗi con bắt được +1, bất kể loại. Highscore là số bọ nhiều nhất
+bắt được trong một ván.
+
+Combo / multi-catch vẫn được tính, dùng cho âm thanh, hiệu ứng và cho **sinh mệnh hồi lại**
+(`sum` là tổng điểm thô của lần thả), cộng với tiền thưởng khi bắt nhiều con một lưới.
+Chỉ có con số hiển thị ở HUD và highscore là số bọ.
+
+| Nhân | Công thức | Trần |
+|---|---|---|
+| Combo (chuỗi lần thả trúng liên tiếp) | `1 + 0.1 × (streak − 1)` | ×2.0 |
+| Multi (nhiều bọ trong một lưới) | 1 con: ×1.0 · 2 con: ×1.3 · 3 con: ×1.4 · ≥4 con: ×1.5 | ×1.5 |
+
+- Multi-catch hiện chữ `×N.N` riêng: cỡ lớn hơn chữ điểm một chút, màu xanh nhạt (`#9fe8ff`), có pop nhẹ — tách khỏi chữ điểm vàng của bọ mà không quá rực.
+
+- Cửa sổ combo: **2.5 s** kể từ lần bắt cuối (`COMBO_WINDOW`); hết giờ thì chuỗi reset.
+- Thả trượt cũng reset chuỗi.
+- Huy chương theo số bọ bắt được: **15 / 30 / 50 / 80** (`MEDALS`).
+
+---
+
+## 5. Thanh sinh mệnh (Energy)
+
+| Thông số | Giá trị |
+|---|---|
+| Bắt đầu | `ENERGY_START` = 0.8, nhưng bị kẹp theo trần hiện tại |
+| Trần lúc đầu | `ENERGY_MAX_START` = 0.99, mỗi giây +0.003 tới `ENERGY_MAX` = 1.0 |
+| Hao cơ bản | `DRAIN_BASE` = 0.031 / giây |
+| Gia tốc hao | `DRAIN_RAMP` = 0.00026 / giây cho mỗi giây sống |
+| Hồi khi bắt bọ thường | `0.02 + 0.0025 × max(tổng điểm thô, 5)` |
+| Hồi khi bắt bọ tiền | `GAIN_COIN` = 0.09 |
+| Hồi khi bắt bọ buff | `GAIN_BUFF` = 0.09 |
+| Phạt khi thả trượt (không bắt được con nào) | `MISS_PENALTY_FRAC` = 0.10 → mất 10% trần thanh hiện tại |
+
+Độ khó tăng dần đến từ **hai** thứ: trần thanh thấp lúc đầu (0.55) rồi tăng dần, và tốc độ hao tăng dần theo thời gian.
+Lượng hồi khi bắt bọ là cố định, không giảm theo thời gian.
+
+```
+hao mỗi giây = 0.031 + 0.00026 × (số giây đã sống)
+```
+
+- Ở giây 0: 0.031/s → ở giây 120: 0.062/s → ở giây 300: 0.109/s.
+- Khi thanh về 0 → kết thúc ván.
+- Dưới 25%: thanh nhấp nháy + âm cảnh báo mỗi giây.
+- **Buff `calm` giảm 80% tốc độ hao** (còn 20%) trong thời gian hiệu lực.
+
+### Hiệu ứng "ghost trailing" (kiểu thanh máu LoL)
+- Khi có thay đổi đột ngột (hồi hoặc bị phạt), đoạn chênh lệch được giữ nguyên ~0.18 s,
+  rồi mới thu về giá trị hiện tại.
+- Hao thụ động bình thường **không** kích hoạt ghost.
+- Màu: đỏ nhạt khi mất, trắng mờ khi hồi. Đoạn ghost bo tròn cùng bán kính với thanh chính.
+
+---
+
+## 6. Bọ
+
+Mỗi bọ thường có **1/10000 cơ hội (`SHINY_ODDS`) là biến thể shiny**: có quầng vàng nhấp nháy và tinh thể xoay quanh. Bắt được bọ shiny **đầy thanh sinh mệnh ngay lập tức** và hiện chữ `SHINY!`. Bọ tiền và bọ buff không bao giờ shiny.
+
+| Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
+|---|---|---|---|---|---|
+| moth | 36 | 16 | 5 | `drifter` | lang thang, hướng trôi chậm theo sine |
+| butterfly | 48 | 15 | 8 | `floater` | quỹ đạo Lissajous quanh một điểm neo trôi |
+| fly | 54 | 14 | 12 | `zigzag` | chạy thẳng theo chu kỳ, rồi rẽ; telegraph 0.22 s trước khi rẽ |
+| bee | 72 | 14 | 15 | `orbiter` | bay vòng quanh điểm neo di chuyển |
+| beetle | 40 (chậm còn 18 khi đóng mai) | 18 | 25 | `tank` (mai giáp) | chậm, nặng, nảy tường; mai mở 5.0 s thì bắt được, đóng 2.0 s thì **lưới dội ra** và nó bò chậm lại; báo trước 0.5 s |
+| dragonfly | hover 12 / dash 150 | 13 | 40 | `dasher` | lượn 0.62 s, ngắm 0.20 s (có vạch telegraph), lao 0.46 s rồi nảy; thân nhỏ nên khó trúng hơn |
+| grasshopper | hover 14 / dash 165 | 15 | 40 | `dasher` | chỉ map sáng (thay dragonfly trong roster): lượn 0.55 s, ngắm 0.24 s, lao 0.4 s; chân sau dài gấp khúc |
+| stick | dart 182 (lúc lao) | 14 | 25 | `skitter` | chỉ map sáng (thay beetle trong roster): đứng yên 1.0–1.8 s (ngụy trang), rồi lao nhanh 0.25–0.45 s, lặp lại |
+| cricket | 46 (lúc nhảy ×2.4) | 14 | 12 | `hopper` | chỉ map tối (thay fly): nhảy 0.28 s rồi đứng yên 0.55 s, lặp lại |
+| ghostmoth | 58 | 15 | 15 | `phaser` | chỉ map tối (thay bee): hiện 1.5 s rồi **tàng hình hoàn toàn** 1.1 s; chỉ bắt được khi đang hiện |
+| spider | 40 | 15 | 40 | `swinger` | chỉ map tối (thay dragonfly): tụt xuống trên tơ, đung đưa, **cắn mất 5% sinh lực**, rồi rút lên và thả chỗ khác |
+| coin | 105 | 15 | 0 | `evader` | nảy tường, sống 9 s, cho 3–6 tiền |
+| buff_rapid | 140 | 14 | 0 | `evader` | buff giảm độ trễ lưới |
+| buff_wide | 126 | 14 | 0 | `evader` | buff tăng max cỡ lưới |
+| buff_swarm | 154 | 14 | 0 | `evader` | buff tăng spawn và cap |
+| buff_calm | 133 | 14 | 0 | `evader` | buff giảm 80% tốc độ hao sinh mệnh |
+
+### Triết lý cân bằng
+Mọi bọ đều "bắt là xong", nên độ khó đến từ **khả năng đoán trước** và **cách chúng di chuyển**:
+
+- **Độ khó nằm ở di chuyển**: fly rẽ theo chu kỳ nhưng hai hướng chỉ chênh 20–45° (dễ đoán hơn trước), dragonfly lao theo nhịp,
+  evader nhanh và nảy tường. moth/butterfly/bee chậm và dễ đọc hơn → điểm thấp.
+- **Điểm tỉ lệ với độ khó** chứ không theo kích thước: fly 12, bee 15, beetle 25, dragonfly 40.
+- **Beetle là bọ giáp theo nhịp**: mai mở **5.0 s** (bắt được), đóng **2.0 s** (lưới dội ra, có âm "clang"
+  và dấu ×, không mất thêm sinh mệnh), báo trước **0.5 s** bằng nhấp nháy. Khi mai đóng, nó bò chậm lại
+  (hệ số 0.45) vì mai nặng. Nhìn là phân biệt được: mai đóng = khối dome tối liền, đường nối dày;
+  mai mở = cánh tách hai bên, lộ thân sáng vàng phát sáng. Đây là con bọ dạy người chơi canh nhịp,
+  không chỉ kéo to.
+- **fly xuất hiện từ wave 2** để wave đầu chỉ có bọ hiền, tránh mở màn quá gắt.
+
+Tốc độ thực tế = `speed × speedMult`.
+
+### Archetype
+- **drifter** (`moth`): hướng xoay theo sine, bị kéo về phía sân khi ra biên.
+- **floater** (`butterfly`): hai dao động sine khác tần số quanh điểm neo; điểm neo trôi nhẹ.
+- **orbiter** (`bee`): chuyển động tròn đều quanh điểm neo, neo trôi chậm.
+- **zigzag** (`fly`): đường tam giác lặp lại — chạy thẳng `turnEvery` giây, rồi rẽ góc ngẫu nhiên 60–120°.
+  Trước khi rẽ có pha telegraph (giảm tốc, vẫy cánh), nên đường đi đọc được.
+- **tank** (`beetle`): bay thẳng, phản xạ ở tường.
+- **dasher** (`dragonfly`, `grasshopper`): chu kỳ hover → ngắm → lao. Vạch ngắm hiện trước khi lao.
+- **skitter** (`stick`): đứng yên một lúc (ngụy trang) rồi lao nhanh một quãng ngắn, lặp lại. Lúc đứng yên gần như hòa vào sân, lúc lao có vệt mờ phía sau.
+- **hopper** (`cricket`): nhảy thẳng một quãng rồi đứng yên một nhịp, lặp lại. Khe bắt là lúc nó đứng yên.
+- **phaser** (`ghostmoth`): hiện rồi tàng hình hoàn toàn theo chu kỳ cố định; chỉ bắt được khi đang hiện. Quỹ đạo trôi mượt, dễ đoán.
+- **swinger** (`spider`): treo trên tơ từ đỉnh sân, tụt xuống đung đưa; chạm đáy thì cắn người chơi mất 5% sinh lực rồi rút lên và thả xuống chỗ khác.
+- **evader** (`coin` và các bọ buff): bay thẳng nhanh, nảy tường tất định.
+  **Cố ý không né lưới** — nếu né thì người chơi có cảm giác bị chơi bẩn; khó là do tốc độ, không do gian lận.
+
+### Chọn loại bọ
+Bọ mới mở khoá theo **cap bọ lớn nhất đã đạt trong ván** (`capSeen`), không theo số wave:
+
+| Loại | Mở khi cap ≥ |
+|---|---|
+| moth, butterfly | (có sẵn) |
+| fly | 7 (`INTRO_CAP.fly`) |
+| bee | 11 |
+| beetle | 15 |
+| dragonfly | 19 |
+| stick | 15 (thay beetle ở map sáng) |
+| grasshopper | 19 (thay dragonfly ở map sáng) |
+| cricket | 7 (thay fly ở map tối) |
+| ghostmoth | 11 (thay bee ở map tối) |
+| spider | 19 (thay dragonfly ở map tối) |
+
+Nhờ vậy người chơi giỏi (bắt nhiều, cap cao) gặp bọ mới nhanh hơn người chơi chậm,
+và việc "giới thiệu bọ mới" phụ thuộc đúng vào áp lực thực tế của ván.
+
+### Spawn
+- Mỗi lần spawn ra **đúng một con bọ** tại một vị trí ngẫu nhiên trong sân (không còn spawn theo cụm).
+- Chỉ bọ thường mới bị tính vào cap. **Bọ tiền và bọ buff không tính** vào max bọ, nên chúng luôn xuất hiện thêm. Con số dưới thanh sinh mệnh cũng đếm theo cách này.
+- Vì mỗi lần chỉ một con, tốc độ spawn là đòn bẩy chính để lấp sân: `SPAWN_BASE` 1.6 s xuống sàn `SPAWN_MIN` 0.22 s.
+
+---
+
+## 7. Nhịp độ khó
+
+| Thông số | Giá trị | Ý nghĩa |
+|---|---|---|
+| `WAVE_SECONDS` | 20 s | Mỗi wave dài 20 giây (có âm chuông) |
+| `SPAWN_BASE` | 1.8 s | Khoảng cách spawn ban đầu |
+| `SPAWN_DECAY` | 0.92 | Mỗi wave khoảng cách nhân 0.92 |
+| `SPAWN_MIN` | 0.30 s | Sàn khoảng cách spawn |
+| `BUG_CAP_BASE` | 2 | Số bọ tối đa wave 1 |
+| `BUG_CAP_PER_WAVE` | 2.0 | Cộng thêm mỗi wave |
+| `BUG_CAP_MAX` | 24 | Trần |
+| `CATCH_TARGET_BASE` | 2 | Số bọ phải bắt trong wave 1 để mở khoá đủ spawn/cap của wave |
+| `CATCH_TARGET_PER_WAVE` | 1 | Cộng thêm mỗi wave |
+| `SPAWN_GRACE` | — | Nếu sân còn ≤ 1 con bọ, spawn ngay lập tức thay vì chờ |
+| `SPEED_RAMP` | 0.035 | Tốc độ bọ tăng mỗi wave |
+| `SPEED_MAX` | 1.9 | Trần hệ số tốc độ |
+| `SCORE_SPEED` | 0.0004 | Tốc độ còn tăng nhẹ theo điểm |
+
+```
+target        = 2 + 0.5 × (wave − 1)                // số bọ cần bắt trong wave
+unlock        = clamp(số_bắt_trong_wave / target, 0, 1)          // dùng cho cap
+spawnUnlock   = clamp(số_bắt_trong_wave / (target × 0.4), 0, 1)   // dùng cho tốc độ spawn
+potInterval   = max(0.30, 1.8 × 0.92^(wave−1))
+spawnInterval = 1.8 + (potInterval − 1.8) × spawnUnlock
+potCap        = min(24, round(2 + 2.0 × wave))
+cap           = round(3 + (potCap − 3) × unlock)
+speedMult     = min(1.9, 1 + 0.035 × (wave−1) + 0.0004 × score)
+```
+
+Spawn và cap là **điều kiện AND giữa thời gian và kỹ năng**: wave quyết định *tiềm năng*
+(như trước), nhưng chỉ được mở khoá bằng số bọ **thực sự bắt được trong wave đó**.
+Bắt ít thì sân giữ ở mức cơ bản dễ thở; bắt đủ thì mới đạt tốc độ/cap cao nhất của wave.
+Sang wave mới vẫn giữ lại `CATCH_CARRY` (50%) số bọ đã bắt của wave trước.
+Bộ đếm reset mỗi wave, nên wave sau lại phải tự chứng minh bằng số bọ bắt được.
+
+Bọ spawn thành cụm ở một vị trí ngẫu nhiên trong sân, không quá cap.
+
+---
+
+## 8. Bọ đặc biệt
+
+Bọ đặc biệt dùng **hai bộ đếm riêng, độc lập**, nên việc spawn bọ này không làm trễ bọ kia:
+
+- **Bọ tiền** (`coinT`): con đầu sau **6 s**, con thứ hai sau **8 s** nữa, sau đó ngẫu nhiên **10–15 s**.
+- **Bọ buff** (`buffT`): ngẫu nhiên **12–15 s** (`BUFF_SPAWN_MIN`–`MAX`).
+  Chỉ spawn khi đã mở khoá ít nhất một buff và **cap bọ lớn nhất đạt > 5** (`BUFF_EARLY_CAP`),
+  tức early–mid game. Nếu chưa thoả điều kiện, hết giờ thì bỏ qua lượt đó (không tạo bọ tiền thay thế).
+
+> Lưu ý: bọ buff chỉ xuất hiện với những buff bạn đã mua ít nhất 1 level trong shop.
+
+### Bọ tiền
+- Tốc độ 105, nảy tường, **sống 9 s** (`COIN_LIFE`) rồi biến mất.
+- Bắt được: +3–6 tiền (`COIN_MIN`–`COIN_MAX`) và +0.09 sinh mệnh.
+
+### Bọ buff
+- Tốc độ 126–154 (nhanh nhất trong game), **sống 9 s** (`BUFF_LIFE`), có vòng đời hiển thị quanh thân.
+- Màu thân theo buff mà nó cho.
+- Bắt được: kích hoạt buff tương ứng +0.32 sinh mệnh.
+
+---
+
+## 9. Buff
+
+| Buff | Màu | Tác dụng | Tô màu cho |
+|---|---|---|---|
+| `rapid` | `#8fd8ff` xanh nhạt | Nhân độ trễ rơi lưới ×0.45 | Viền load của lưới |
+| `wide` | `#ffa8d8` hồng | Cộng 70 vào cỡ lưới tối đa | Viền load của lưới |
+| `swarm` | `#c9a8ff` tím | Spawn nhanh hơn ×0.55 khoảng cách, cap ×1.5 | Bọ sinh ra trong thời gian buff |
+| `calm` | `#9fe8c0` xanh lá | Giảm 80% tốc độ hao sinh mệnh (chỉ còn hao 20%) | Thanh sinh mệnh |
+
+### Thời lượng
+```
+thời lượng = 7 + 1 × (level − 1)   // giây
+```
+| Level | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Thời lượng | 7.0 | 8.0 | 9.0 | 10.0 | 11.0 |
+
+- Nhiều lần bắt cùng một buff không cộng dồn thời gian; chỉ giữ mức lớn hơn (`max`).
+- Màu chỉ áp dụng cho đúng thứ buff thay đổi:
+  - `rapid`/`wide` → lưới (viền lưới luôn trắng, **phần load** mới mang màu buff).
+  - `calm` → thanh sinh mệnh.
+  - `swarm` → các bọ sinh ra trong thời gian buff.
+
+---
+
+## 10. Tiền tệ và shop (meta)
+
+### Kiếm tiền trong ván
+| Nguồn | Giá trị |
+|---|---|
+| Bọ tiền | 3–6 mỗi con |
+| Bắt ≥3 bọ một lưới | +2 |
+| Bắt ≥5 bọ một lưới | +5 |
+| Sống sót (cuối ván) | 0.8 × số giây sống, làm tròn xuống |
+
+Tiền chỉ được cộng vào ví khi ván kết thúc (cả tiền trong ván lẫn tiền sống sót).
+
+### Shop
+- Mở từ màn Title (góc) và từ màn Game Over.
+- Mỗi buff có 5 level; giá để lên level tiếp theo:
+
+| Từ level | 0 → 1 | 1 → 2 | 2 → 3 | 3 → 4 | 4 → 5 |
+|---|---|---|---|---|---|
+| Giá | 15 | 30 | 55 | 90 | 140 |
+
+- Buff chưa mua (level 0) sẽ không xuất hiện dưới dạng bọ buff trong ván.
+- Không có shop nào khác; mọi nâng cấp đều nằm ở đây.
+
+### Lưu trữ (localStorage)
+| Key | Nội dung |
+|---|---|
+| `netdrop_money` | số tiền trong ví |
+| `netdrop_buffs` | JSON level từng buff |
+| `netdrop_best_caught` | highscore: số bọ nhiều nhất bắt được trong một ván |
+| `netdrop_mute` | `1` nếu tắt âm |
+| `netdrop_played` | đã chơi lần nào chưa (để tắt gợi ý) |
+| `netdrop_map` | map đang chọn (`meadow` / `night`) |
+| `netdrop_album` | JSON album: theo map, mỗi loại bọ đã bắt (số lần, từng bắt shiny chưa) |
+
+---
+
+## 11. Trình bày & cảm giác
+
+- **Phong cách**: vector phẳng kiểu giấy cắt, bảng màu đất ấm (`#26261f` nền, sân `#a9c964`).
+- **Không chữ**: màn hình dùng icon (đồng tiền, ngôi sao, huy chương, loa).
+- **Feedback**:
+  - Hạt bụi bắn ra khi bắt bọ, màu vàng.
+  - Chữ số nảy lên tại điểm bắt (`+N`).
+  - Lưới có bóng đổ đậm dần khi rơi; vòng đếm ngược chạy quanh viền.
+  - Rung màn hình nhẹ khi trượt.
+  - Điểm hiển thị cuộn dần lên (không nhảy số).
+  - Freeze-frame 0.05 s khi bắt ≥3 con.
+  - **Nút quit** ở góc trên trái HUD: bấm là kết thúc ván ngay (đi qua luồng over bình thường, vẫn cộng tiền và lưu highscore).
+- **Âm thanh tổng hợp (WebAudio)**:
+  - whoosh khi thả lưới, snap khi chạm đất, hợp âm pentatonic theo số bọ.
+  - tiếng xu khi bắt bọ tiền, hợp âm đi lên khi ăn buff.
+  - tick khi suýt trúng, warn khi sinh mệnh thấp, thud khi trượt, bell khi lên wave, fanfare huy chương.
+- **Huy chương** ở màn kết thúc: 800 / 1600 / 3000 / 5000.
+
+---
+
+## 12. Trạng thái màn hình
+
+| Mode | Mô tả |
+|---|---|
+| `title` | Menu chính: nút chơi, chọn map, nút album, nút shop, nút âm thanh; vài con bướm trang trí bay |
+| `play` | Ván chơi |
+| `over` | **Cùng một menu** với `title` (`drawMenu`), chỉ khác: icon replay thay tam giác play, và hiện điểm ván vừa chơi + tiền nhận được + huy chương; highscore sáng lên khi lập kỷ lục |
+| `shop` | Danh sách buff, giá, level pip; quay về màn hình đã mở nó |
+| `album` | Lưới mọi loại bọ theo từng map: đã bắt thì vẽ đúng hình (kèm số lần, dấu shiny), chưa bắt thì là bóng đen `?`; tab ở trên đổi map |
+
+`G.shopFrom` ghi nhớ shop được mở từ `title` hay `over` để nút quay lại đúng chỗ.
