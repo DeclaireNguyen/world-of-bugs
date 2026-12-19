@@ -74,7 +74,7 @@ const inField = p => p.x >= F.l && p.x <= F.r && p.y >= F.t && p.y <= F.b;
 // applyMap() writes the overrides straight into CFG and restores BASE when switching back.
 const BASE = {
   SPAWN_DECAY: CFG.SPAWN_DECAY, SPAWN_MIN: CFG.SPAWN_MIN, DRAIN_BASE: CFG.DRAIN_BASE,
-  FIELD_GROWTH: CFG.FIELD_GROWTH, BUG_CAP_PER_CATCH: CFG.BUG_CAP_PER_CATCH,
+  FIELD_GROWTH: CFG.FIELD_GROWTH, BUG_CAP_STEP: CFG.BUG_CAP_STEP,
 };
 
 function applyMap(m) {
@@ -192,7 +192,7 @@ const G = {
   t: 0,
   score: 0, shown: 0,
   best: wallet.best,
-  streak: 0, comboT: 0,
+  fieldScale: 0.72,
   bugs: [], parts: [], pops: [],
   net: null, cooldownT: 0,
   netFade: [],
@@ -650,15 +650,12 @@ function judge(n) {
     G.bugs = G.bugs.filter(b => !b.dead);
     G.caught += caught;
     G.caughtWave += caught;
-    G.streak++;
-    G.comboT = CFG.COMBO_WINDOW;
-    const combo = comboMult();
     const multi = multiMult(caught);
     G.score += caught;   // score = number of bugs caught
-    // energy refills on catches: exactly the bugs' total points x the combo multiplier
-    const gain = sum * combo;
+    // energy refills on catches: exactly the bugs' total points x the multi-catch multiplier
+    const gain = sum * multi;
     for (const h of hits) {
-      popText(h.x, h.y - 18, '+' + Math.round(h.pts * combo), C.great);
+      popText(h.x, h.y - 18, '+' + Math.round(h.pts * multi), C.great);
     }
     addEnergy(gain);
     if (shinyCaught) {
@@ -667,10 +664,6 @@ function judge(n) {
       popText(n.cx, n.cy - 66, 'SHINY!', '#ffe9a3');
       Sound.chime(4);
     }
-    // money for big scoops
-    let comboMoney = 0;
-    for (const [need, cash] of CFG.COMBO_MONEY) if (caught >= need) comboMoney = cash;
-    if (comboMoney > 0) { G.runMoney += comboMoney; popText(n.cx, n.cy + 26, '+' + comboMoney, C.coin); }
     n.caught = caught;
     // land ring colour: gold for a normal catch, otherwise the colour of what was caught
     let landColor = C.great;
@@ -688,7 +681,6 @@ function judge(n) {
   } else {
     // nothing caught (whether it was a shut beetle shell, a near miss, or a clean miss):
     // always the same penalty - 10% of the bar's current maximum
-    G.streak = 0;
     if (clang > 0) {
       G.shakeT = 0.12; G.shakeAmp = 2.5;
       popText(n.cx, n.cy, '×', '#cfd6dd');
@@ -745,9 +737,10 @@ function popMult(x, y, txt) {
 function updateSpawn(dt) {
   const w = G.wave;
   G.speedMult = Math.min(CFG.SPEED_MAX, 1 + CFG.SPEED_RAMP * (w - 1) + CFG.SCORE_SPEED * G.score);
-  // The cap grows by one step per caught bug (never in wave jumps), so the
-  // max-bug curve is smooth: catch more, the field holds more.
-  const capRaw = Math.min(CFG.BUG_CAP_MAX, CFG.BUG_CAP_BASE + CFG.BUG_CAP_PER_CATCH * G.caught);
+  // The cap grows in triangular steps: the 1st catch +1, the 2nd +2, the 3rd +3 ...
+  // (cap total 2, 3, 5, 8, 12, ...), so early catches feel rewarding and it ramps up.
+  const n = G.caught;
+  const capRaw = Math.min(CFG.BUG_CAP_MAX, CFG.BUG_CAP_BASE + CFG.BUG_CAP_STEP * n * (n + 1) / 2);
   let cap = Math.floor(capRaw);
   if (G.buffs.swarm > 0) cap = Math.min(CFG.BUG_CAP_MAX, Math.round(cap * CFG.BUFF_SWARM_CAP));
   // spawn speed still follows the wave, but the wave is now purely a timer
@@ -850,7 +843,6 @@ function startGame() {
   G.mode = 'play';
   applyMap(mapById(G.mapId));
   G.score = 0; G.shown = 0;
-  G.streak = 0; G.comboT = 0;
   G.bugs = []; G.parts = []; G.pops = [];
   G.net = null; G.cooldownT = 0;
   G.netFade = [];
@@ -946,7 +938,6 @@ function update(dt) {
   if (Math.abs(targetZoom - G.camZoom) < 0.0005) G.camZoom = targetZoom;
 
   if (G.hintT > 0) G.hintT -= dt;
-  if (G.comboT > 0) { G.comboT -= dt; if (G.comboT <= 0) G.streak = 0; }
   if (G.cooldownT > 0) G.cooldownT -= dt;
   for (const id in G.buffs) { G.buffs[id] -= dt; if (G.buffs[id] <= 0) delete G.buffs[id]; }
 
@@ -1494,9 +1485,8 @@ function drawBuffIcon(x, y, id, timeLeft, scale) {
   ctx.restore();
 }
 
-const comboMult = () => Math.min(CFG.COMBO_MAX, 1 + CFG.COMBO_STEP * Math.max(0, G.streak - 1));
-// multi-catch bonus: 2 bugs = x1.3, capping at x1.5 from 4 bugs on
-const multiMult = caught => caught <= 1 ? 1 : Math.min(CFG.MULTI_MAX, 1.3 + 0.1 * (caught - 2));
+const multiMult = caught => caught <= 1 ? 1 : Math.min(CFG.MULTI_MAX, 1.3 + CFG.MULTI_STEP * (caught - 2));
+// multi-catch bonus: 2 bugs = x1.3, +0.1 per extra bug, capping at x2.0
 // quit button hit area, shared by the HUD drawing and the input handler
 const QUIT_RECT = { x: 22, y: 22, w: 46, h: 30 };
 

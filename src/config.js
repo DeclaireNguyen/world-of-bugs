@@ -17,8 +17,7 @@ window.CFG = {
   COOLDOWN: 0.12,
 
   // score
-  COMBO_STEP: 0.1, COMBO_MAX: 2.0, COMBO_WINDOW: 2.5,
-  MULTI_STEP: 0.1, MULTI_MAX: 1.5,
+  MULTI_STEP: 0.1, MULTI_MAX: 2.0,
   MEDALS: [15, 30, 50, 80],
 
   // survival: the energy bar - fills on catches, always drains, drains faster over time
@@ -35,7 +34,7 @@ window.CFG = {
   SPAWN_BASE: 1.8, SPAWN_DECAY: 0.92, SPAWN_MIN: 0.30,
   SPEED_RAMP: 0.035, SPEED_MAX: 1.9, SCORE_SPEED: 0.0004,
   BUG_CAP_BASE: 2, BUG_CAP_MAX: 24,
-  BUG_CAP_PER_CATCH: 0.25,           // each caught bug raises the cap by this much (no wave jumps)
+  BUG_CAP_STEP: 1,                  // the nth catch raises the cap by n × this (1, 3, 6, 10, ... total)
   CATCH_TARGET_BASE: 2, CATCH_TARGET_PER_WAVE: 0.5,  // catches needed to fully unlock the wave's spawn/cap
   CATCH_CARRY: 0.5,                  // share of the wave's catch credit kept into the next wave
   SPAWN_UNLOCK_SHARE: 0.4,           // spawn speed unlocks at this share of the catch target (faster than the cap)
@@ -59,7 +58,6 @@ window.CFG = {
 
   // money
   COIN_LIFE: 9, COIN_MIN: 3, COIN_MAX: 6,
-  COMBO_MONEY: [[3, 2], [5, 5]],      // [bugs caught in one drop, money]
   SURVIVAL_MONEY_PER_SEC: 0.8,
 
   // maps: each one changes the palette and the difficulty curve.
@@ -85,7 +83,7 @@ window.CFG = {
         SPAWN_MIN: 0.24,
         DRAIN_BASE: 3.4,          // the bar runs out a little sooner
         FIELD_GROWTH: 0.0023,
-        BUG_CAP_PER_CATCH: 0.3,
+        BUG_CAP_STEP: 1.2,
       },
       bugVariants: {
         moth:      { colors: { wing: '#8f7fd8', body: '#cfc4ff', accent: '#4a3fa0' } },

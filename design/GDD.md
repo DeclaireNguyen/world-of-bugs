@@ -51,7 +51,7 @@ Chọn map ở màn hình title (lưu vào `netdrop_map`). Mỗi map đổi bả
 | Map | Tông màu | Ghi chú |
 |---|---|---|
 | `meadow` | xanh cỏ sáng trên nền nâu rêu | map gốc. `roster` đổi cast: beetle → **stick bug**. |
-| `night` | xanh đêm tối (`#0d0b1a`), sân xanh thẫm, hoa tím | khó hơn: `SPAWN_DECAY` 0.915, `SPAWN_MIN` 0.24, `DRAIN_BASE` 3.4, `FIELD_GROWTH` 0.0023, `BUG_CAP_PER_CATCH` 0.3. `roster`: fly → **cricket**, bee → **ghostmoth**, grasshopper → **spider**. `bugVariants` chỉ đổi màu moth/butterfly và base speed của beetle. |
+| `night` | xanh đêm tối (`#0d0b1a`), sân xanh thẫm, hoa tím | khó hơn: `SPAWN_DECAY` 0.915, `SPAWN_MIN` 0.24, `DRAIN_BASE` 3.4, `FIELD_GROWTH` 0.0023, `BUG_CAP_STEP` 1.2. `roster`: fly → **cricket**, bee → **ghostmoth**, grasshopper → **spider**. `bugVariants` chỉ đổi màu moth/butterfly và base speed của beetle. |
 
 Override map được ghi đè trực tiếp lên `CFG` lúc `applyMap`, khôi phục từ bảng `BASE` trong `game.js` khi đổi map.
 Variant bọ không đụng vào `CFG.BUGS`: mỗi con bọ mang bản `stats`/`vc` (màu) riêng lúc spawn.
@@ -113,19 +113,17 @@ Hiệu ứng khi lưới rơi: bắt bọ thường → vòng vàng; chỉ bắt
 **Điểm = số bọ bắt được trong ván.** Mỗi con bắt được +1, bất kể loại. Highscore là số bọ nhiều nhất
 bắt được trong một ván.
 
-Combo / multi-catch vẫn được tính, dùng cho âm thanh, hiệu ứng và cho **sinh mệnh hồi lại**
-(`sum` là tổng điểm thô của lần thả), cộng với tiền thưởng khi bắt nhiều con một lưới.
+Multi-catch được tính, dùng cho âm thanh, hiệu ứng và cho **sinh mệnh hồi lại**
+(`sum` là tổng điểm thô của lần thả).
 Chỉ có con số hiển thị ở HUD và highscore là số bọ.
 
 | Nhân | Công thức | Trần |
 |---|---|---|
-| Combo (chuỗi lần thả trúng liên tiếp) | `1 + 0.1 × (streak − 1)` | ×2.0 |
-| Multi (nhiều bọ trong một lưới) | 1 con: ×1.0 · 2 con: ×1.3 · 3 con: ×1.4 · ≥4 con: ×1.5 | ×1.5 |
+| Multi (nhiều bọ trong một lưới) | 1 con: ×1.0 · 2 con: ×1.3 · 3 con: ×1.4 · 4 con: ×1.5 · ... mỗi con thêm +0.1 | ×2.0 |
 
 - Multi-catch hiện chữ `×N.N` riêng: cỡ lớn hơn chữ điểm một chút, màu xanh nhạt (`#9fe8ff`), có pop nhẹ — tách khỏi chữ điểm vàng của bọ mà không quá rực.
 
-- Cửa sổ combo: **2.5 s** kể từ lần bắt cuối (`COMBO_WINDOW`); hết giờ thì chuỗi reset.
-- Thả trượt cũng reset chuỗi.
+- Không còn combo theo chuỗi: mỗi lần thả chỉ phụ thuộc số bọ bắt được trong chính lưới đó.
 - Huy chương theo số bọ bắt được: **15 / 30 / 50 / 80** (`MEDALS`).
 
 ---
@@ -138,7 +136,7 @@ Chỉ có con số hiển thị ở HUD và highscore là số bọ.
 | Trần lúc đầu | `ENERGY_MAX_START` = 99, mỗi giây +0.3 tới `ENERGY_MAX` = 200 (2 thanh) |
 | Hao cơ bản | `DRAIN_BASE` = 2.5 / giây |
 | Gia tốc hao | `DRAIN_RAMP` = 0.026 / giây cho mỗi giây sống |
-| Hồi khi bắt bọ thường | **đúng bằng tổng điểm bọ × combo multiplier** (moth 8, fly 12, bee 15, beetle 25, grasshopper/spider 40...) |
+| Hồi khi bắt bọ thường | **đúng bằng tổng điểm bọ × multi multiplier** (moth 8, fly 12, bee 15, beetle 25, grasshopper/spider 40...) |
 | Hồi khi bắt bọ tiền / bọ buff | 10% trần thanh hiện tại (`ENERGY_PICKUP_FRAC`) |
 | Phạt khi thả trượt (không bắt được con nào) | `MISS_PENALTY_FRAC` = 0.10 → mất 10% trần thanh hiện tại |
 
@@ -279,7 +277,7 @@ Cap chỉ tăng **từng bước một** theo số bọ đã bắt, nên mỗi l
 | `SPAWN_DECAY` | 0.92 | Mỗi wave khoảng cách nhân 0.92 |
 | `SPAWN_MIN` | 0.30 s | Sàn khoảng cách spawn |
 | `BUG_CAP_BASE` | 2 | Cap khởi điểm |
-| `BUG_CAP_PER_CATCH` | 0.25 | Mỗi con bắt được cộng vào cap (map tối 0.3) |
+| `BUG_CAP_STEP` | 1 | Con thứ n bắt được cộng n vào cap (tổng 1, 3, 6, 10…) — map tối 1.2 |
 | `BUG_CAP_MAX` | 24 | Trần |
 | `CATCH_TARGET_BASE` | 2 | Số bọ phải bắt trong wave 1 để mở khoá đủ spawn/cap của wave |
 | `CATCH_TARGET_PER_WAVE` | 1 | Cộng thêm mỗi wave |

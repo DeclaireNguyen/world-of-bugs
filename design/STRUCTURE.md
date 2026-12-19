@@ -33,7 +33,7 @@ Không có build step, không dependency, không asset. Mở `index.html` là ch
 | Thanh sinh mệnh | `src/config.js` → `ENERGY_*`, `DRAIN_*`, `ENERGY_PICKUP_FRAC`, `MISS_PENALTY` |
 | Nở sân, zoom camera | `src/config.js` → `FIELD_GROWTH`, `FIELD_MAX_SCALE`, `FIELD_VIEW_MAX` |
 | Buff (thời lượng, giá, hiệu ứng) | `src/config.js` → các hằng `BUFF_*`, mảng `BUFFS` trong `game.js` |
-| Tiền, shop, huy chương | `src/config.js` → `COIN_*`, `COMBO_MONEY`, `SURVIVAL_MONEY_PER_SEC`, `MEDALS` |
+| Tiền, shop, huy chương | `src/config.js` → `COIN_*`, `SURVIVAL_MONEY_PER_SEC`, `MEDALS` |
 | Màu sắc | `src/config.js` → `COLORS` và `MAPS` (mỗi map có bảng màu riêng) |
 | Thêm/sửa map, độ khó theo map | `src/config.js` → `MAPS`; áp dụng ở `applyMap` trong `game.js` |
 | Album bọ | `game.js` → `album` (lưu trữ), `drawAlbum` (màn hình) |
