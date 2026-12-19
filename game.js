@@ -63,7 +63,7 @@ const inField = p => p.x >= F.l && p.x <= F.r && p.y >= F.t && p.y <= F.b;
 // applyMap() writes the overrides straight into CFG and restores BASE when switching back.
 const BASE = {
   SPAWN_DECAY: CFG.SPAWN_DECAY, SPAWN_MIN: CFG.SPAWN_MIN, DRAIN_BASE: CFG.DRAIN_BASE,
-  FIELD_GROWTH: CFG.FIELD_GROWTH, BUG_CAP_PER_WAVE: CFG.BUG_CAP_PER_WAVE,
+  FIELD_GROWTH: CFG.FIELD_GROWTH, BUG_CAP_PER_CATCH: CFG.BUG_CAP_PER_CATCH,
 };
 
 function applyMap(m) {
@@ -230,10 +230,10 @@ function pickType() {
   const R = (G.map && G.map.roster) || {};
   const id = k => R[k] || k;
   const pool = [['moth', 3], ['butterfly', 1.4]];
-  if (cap >= I.fly) pool.push(['fly', 2.2]);
-  if (cap >= I.bee) pool.push(['bee', 1.6]);
+  if (cap >= I.fly) pool.push([id('fly'), 2.2]);
+  if (cap >= I.bee) pool.push([id('bee'), 1.6]);
   if (cap >= I.beetle) pool.push([id('beetle'), 1.2]);
-  if (cap >= I.dragonfly) pool.push([id('dragonfly'), 1]);
+  if (cap >= I.grasshopper) pool.push([id('grasshopper'), 1]);
   let sum = 0;
   for (const p of pool) sum += p[1];
   let r = Math.random() * sum;
@@ -754,19 +754,17 @@ function popMult(x, y, txt) {
 function updateSpawn(dt) {
   const w = G.wave;
   G.speedMult = Math.min(CFG.SPEED_MAX, 1 + CFG.SPEED_RAMP * (w - 1) + CFG.SCORE_SPEED * G.score);
-  // Spawn/cap are an AND of time and skill: the wave sets the *potential*
-  // (as before), but you only unlock it by actually catching bugs.
-  // Catch few bugs and the field stays at the easy baseline.
-  // Spawn speed unlocks faster than the cap (SPAWN_UNLOCK_SHARE) so the field keeps refilling.
+  // The cap grows by one step per caught bug (never in wave jumps), so the
+  // max-bug curve is smooth: catch more, the field holds more.
+  const capRaw = Math.min(CFG.BUG_CAP_MAX, CFG.BUG_CAP_BASE + CFG.BUG_CAP_PER_CATCH * G.caught);
+  let cap = Math.floor(capRaw);
+  if (G.buffs.swarm > 0) cap = Math.min(CFG.BUG_CAP_MAX, Math.round(cap * CFG.BUFF_SWARM_CAP));
+  // spawn speed still follows the wave, but the wave is now purely a timer
   const target = CFG.CATCH_TARGET_BASE + CFG.CATCH_TARGET_PER_WAVE * (w - 1);
-  const unlock = clamp(G.caughtWave / target, 0, 1);
   const spawnUnlock = clamp(G.caughtWave / (target * CFG.SPAWN_UNLOCK_SHARE), 0, 1);
   const potInterval = Math.max(CFG.SPAWN_MIN, CFG.SPAWN_BASE * Math.pow(CFG.SPAWN_DECAY, w - 1));
   const interval = (CFG.SPAWN_BASE + (potInterval - CFG.SPAWN_BASE) * spawnUnlock)
     * (G.buffs.swarm > 0 ? CFG.BUFF_SWARM_SPAWN : 1);
-  const potCap = Math.min(CFG.BUG_CAP_MAX, Math.round(CFG.BUG_CAP_BASE + CFG.BUG_CAP_PER_WAVE * w));
-  let cap = Math.round(CFG.BUG_CAP_BASE + (potCap - CFG.BUG_CAP_BASE) * unlock);
-  if (G.buffs.swarm > 0) cap = Math.min(CFG.BUG_CAP_MAX, Math.round(cap * CFG.BUFF_SWARM_CAP));
   G.bugCapNow = cap;
   G.capSeen = Math.max(G.capSeen || 0, cap);
   G.spawnT -= dt;
@@ -865,7 +863,7 @@ function startGame() {
   G.bugs = []; G.parts = []; G.pops = [];
   G.net = null; G.cooldownT = 0;
   G.netFade = [];
-  G.fieldScale = 0.72; fitField(G.fieldScale);
+  G.fieldScale = 0.92; fitField(G.fieldScale);
   G.camZoom = 1;
   G.elapsed = 0;
   G.energyMax = CFG.ENERGY_MAX_START;
@@ -947,7 +945,7 @@ function update(dt) {
 
   /* play */
   G.elapsed += dt;
-  G.fieldScale = Math.min(CFG.FIELD_MAX_SCALE, 0.72 + G.elapsed * CFG.FIELD_GROWTH);
+  G.fieldScale = Math.min(CFG.FIELD_MAX_SCALE, 0.92 + G.elapsed * CFG.FIELD_GROWTH);
   fitField(G.fieldScale);
   // Camera: the field's on-screen size is pinned, so growing the field zooms the camera out
   // instead of making the meadow fill more of the frame. FIELD_VIEW_MAX is only a hard cap.
@@ -1165,13 +1163,6 @@ function drawBug(b) {
       ctx.beginPath(); ctx.arc(b.r * 0.78, 0, b.r * 0.3, 0, TAU); ctx.fill();
       break;
     }
-    case 'dragonfly':
-      drawWings(b, flap, '#e8f4ff');
-      ctx.fillStyle = '#7fd1d6';
-      ctx.beginPath(); ctx.ellipse(0, 0, b.r * 0.9, b.r * 0.28, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#2f5e63';
-      ctx.beginPath(); ctx.arc(b.r * 0.85, 0, b.r * 0.3, 0, TAU); ctx.fill();
-      break;
     case 'grasshopper':
       // long folded hind legs, a slim body, a bright eye
       drawWings(b, flap * 0.5, '#e8ffe8');
@@ -1520,26 +1511,13 @@ const multiMult = caught => caught <= 1 ? 1 : Math.min(CFG.MULTI_MAX, 1.3 + 0.1 
 const QUIT_RECT = { x: 22, y: 22, w: 46, h: 30 };
 
 function drawHUD() {
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = C.white;
-  ctx.font = '900 48px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText(String(Math.round(G.shown)), CFG.BASE_W / 2, 34);
-
-  // money (top-right)
-  drawCoin(CFG.BASE_W - 96, 34, 12);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = C.white;
-  ctx.font = '800 24px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText(String(wallet.money), CFG.BASE_W - 80, 35);
-
-  // energy bar: centered, below the score, tinted by the buff that affects it
-  const bw = 320, bh = 18, bx = (CFG.BASE_W - bw) / 2, by = 76;
+  // energy bar: at the very top, thin and long, tinted by the buff that affects it
+  const bw = 560, bh = 12, bx = (CFG.BASE_W - bw) / 2, by = 14;
   const eMax = Math.max(0.05, G.energyMax || 1);
   const e = clamp(G.energy / eMax, 0, 1);
   const lag = clamp(G.energyLag / eMax, 0, 1);
   ctx.fillStyle = 'rgba(255,255,255,0.16)';
-  roundRect(bx, by, bw, bh, 9);
+  roundRect(bx, by, bw, bh, bh / 2);
   ctx.fill();
 
   // ghost trailing segment: drawn BEHIND the real bar, anchored at the bar's left edge,
@@ -1547,7 +1525,7 @@ function drawHUD() {
   if (G.energyGhostActive && Math.abs(lag - e) > 0.001) {
     const losing = lag > e;
     ctx.fillStyle = losing ? 'rgba(190,74,60,0.95)' : 'rgba(255,255,255,0.38)';
-    roundRect(bx, by, Math.max(bh, bw * lag), bh, 9);
+    roundRect(bx, by, Math.max(bh, bw * lag), bh, bh / 2);
     ctx.fill();
   }
 
@@ -1555,7 +1533,7 @@ function drawHUD() {
   const col = energyBuffTint() || (e > 0.5 ? C.good : e > 0.25 ? C.great : C.bad);
   ctx.globalAlpha = low ? 0.65 + Math.sin(G.t * 10) * 0.35 : 1;
   ctx.fillStyle = col;
-  roundRect(bx, by, Math.max(bh, bw * e), bh, 9);
+  roundRect(bx, by, Math.max(bh, bw * e), bh, bh / 2);
   ctx.fill();
   ctx.globalAlpha = 1;
 
@@ -1564,25 +1542,25 @@ function drawHUD() {
     ctx.globalAlpha = G.energyDeltaT;
     ctx.textAlign = 'left';
     ctx.fillStyle = C.good;
-    ctx.font = '900 20px system-ui, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('+' + Math.round(G.energyDelta * 100), bx + bw + 14, by + bh / 2 - (1 - G.energyDeltaT) * 14);
+    ctx.font = '900 18px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('+' + Math.round(G.energyDelta * 100), bx + bw + 12, by + bh / 2 - (1 - G.energyDeltaT) * 12);
     ctx.globalAlpha = 1;
   }
 
-  // active buffs under the bar
-  let i = 0;
-  const nBuffs = Object.keys(G.buffs).length;
-  for (const id in G.buffs) {
-    drawBuffIcon(CFG.BASE_W / 2 + (i - (nBuffs - 1) / 2) * 38, by + bh + 54, id, G.buffs[id]);
-    i++;
-  }
-
-  // bug count under the bar: current on field / current cap
+  // bug count right of the bar: current on field / current cap
   // while the swarm buff is active the cap is boosted, so show it in the swarm colour
   ctx.textAlign = 'center';
   ctx.fillStyle = G.buffs.swarm > 0 ? BUFF_TINT_FALLBACK.swarm : 'rgba(255,255,255,0.75)';
-  ctx.font = '800 18px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText(fieldCount() + ' / ' + (G.bugCapNow || 0), CFG.BASE_W / 2, by + bh + 16);
+  ctx.font = '800 15px system-ui, -apple-system, Segoe UI, sans-serif';
+  ctx.fillText(fieldCount() + '/' + (G.bugCapNow || 0), bx + bw + 44, by + bh / 2 + 1);
+
+  // active buffs under the bar (small)
+  let i = 0;
+  const nBuffs = Object.keys(G.buffs).length;
+  for (const id in G.buffs) {
+    drawBuffIcon(CFG.BASE_W / 2 + (i - (nBuffs - 1) / 2) * 34, by + bh + 24, id, G.buffs[id], 0.8);
+    i++;
+  }
 
   // quit button (top-left): ends the run immediately
   ctx.save();
@@ -1597,8 +1575,19 @@ function drawHUD() {
   ctx.fill();
   ctx.fillRect(7, -9, 3.5, 18);
   ctx.restore();
+}
 
-  // combo
+// the score sits INSIDE the field, under the bugs, dimmed so it blends into the map
+function drawFieldScore() {
+  if (G.mode !== 'play') return;
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = C.white;
+  ctx.font = '900 120px system-ui, -apple-system, Segoe UI, sans-serif';
+  ctx.fillText(String(Math.round(G.shown)), CFG.FIELD_CX, CFG.FIELD_CY);
+  ctx.restore();
 }
 
 function drawGhostHint() {
@@ -2056,6 +2045,7 @@ function draw() {
   }
 
   drawField();
+  drawFieldScore();
   for (const n of G.netFade) drawNet(n);
   for (const b of G.bugs) drawBug(b);
   if (G.net) drawNet(G.net);
