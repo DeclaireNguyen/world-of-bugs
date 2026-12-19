@@ -134,7 +134,7 @@ Chỉ có con số hiển thị ở HUD và highscore là số bọ.
 |---|---|
 | Bắt đầu | `ENERGY_START` = 80 (0.8 thanh), bị kẹp theo trần hiện tại |
 | Trần lúc đầu | `ENERGY_MAX_START` = 99, mỗi giây +0.3 tới `ENERGY_MAX` = 200 (2 thanh) |
-| Hao cơ bản | `DRAIN_BASE` = 3.25 / giây |
+| Hao cơ bản | `DRAIN_BASE` = 2 / giây |
 | Gia tốc hao | `DRAIN_RAMP` = 0.021 / giây cho mỗi giây sống |
 | Hồi khi bắt bọ thường | **đúng bằng tổng điểm bọ × multi multiplier** (moth/butterfly 4, fly 6, bee 8, beetle 12, grasshopper/spider 20...) |
 | Hồi khi bắt bọ tiền / bọ buff | 10% trần thanh hiện tại (`ENERGY_PICKUP_FRAC`) |
