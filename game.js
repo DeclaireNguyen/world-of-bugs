@@ -1192,31 +1192,63 @@ function drawBug(b) {
       ctx.beginPath(); ctx.moveTo(b.r * 1.05, -b.r * 0.15); ctx.lineTo(b.r * 1.6, -b.r * 0.5); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(b.r * 1.05, b.r * 0.15); ctx.lineTo(b.r * 1.6, b.r * 0.5); ctx.stroke();
       break;
-    case 'stick':
-      // camouflage brown: a thin twig with legs, nearly invisible against the field
-      ctx.fillStyle = 'rgba(255,255,255,0.14)';
-      ctx.beginPath(); ctx.ellipse(0, 0, b.r * 1.4, b.r * 0.3, 0, 0, TAU); ctx.fill();
-      ctx.strokeStyle = '#7b6a44'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    case 'stick': {
+      // camouflage twig: very long and thin, in meadow tones so it melts into the field
+      const len = b.r * 2.6;                       // long, snaking body
+      const sway = b.skFrozen ? 0 : Math.sin(G.t * 12 + b.phase) * 0.06;
+      ctx.save();
+      ctx.rotate(sway);
+
+      // faint ground shadow under the whole body
+      ctx.fillStyle = 'rgba(0,0,0,0.08)';
+      ctx.beginPath(); ctx.ellipse(0, 3, len * 0.95, b.r * 0.16, 0, 0, TAU); ctx.fill();
+
+      // six long legs, swept back like a real stick insect
+      ctx.strokeStyle = '#6f7d3f'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
       for (const side of [-1, 1]) {
-        for (const off of [-0.5, 0, 0.5]) {
+        for (const off of [-0.7, 0, 0.7]) {
           ctx.beginPath();
-          ctx.moveTo(off * b.r, side * b.r * 0.15);
-          ctx.lineTo(off * b.r - b.r * 0.2, side * b.r * 0.7);
+          ctx.moveTo(off * b.r * 0.8, side * b.r * 0.14);
+          ctx.lineTo(off * b.r * 0.5 - b.r * 0.5, side * b.r * 0.85);
+          ctx.lineTo(off * b.r * 0.2 - b.r * 1.1, side * b.r * 1.05);
           ctx.stroke();
         }
       }
-      ctx.fillStyle = '#8a7850';
-      ctx.beginPath(); ctx.ellipse(0, 0, b.r * 1.35, b.r * 0.2, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#655737';
-      ctx.beginPath(); ctx.arc(b.r * 1.15, 0, b.r * 0.22, 0, TAU); ctx.fill();
+
+      // segmented body: a chain of tapering olive ellipses
+      const segs = [
+        { x: -len * 0.34, rx: b.r * 1.15, ry: b.r * 0.19, c: '#8c9c55' },
+        { x: -len * 0.06, rx: b.r * 1.05, ry: b.r * 0.22, c: '#a3b062' },
+        { x: len * 0.24, rx: b.r * 0.80, ry: b.r * 0.20, c: '#94a256' },
+      ];
+      for (const s of segs) {
+        ctx.fillStyle = s.c;
+        ctx.beginPath(); ctx.ellipse(s.x, 0, s.rx, s.ry, 0, 0, TAU); ctx.fill();
+      }
+      // a lighter highlight along the back so it reads as a rounded twig
+      ctx.fillStyle = 'rgba(214,226,160,0.55)';
+      ctx.beginPath(); ctx.ellipse(-len * 0.05, -b.r * 0.07, b.r * 1.1, b.r * 0.06, 0, 0, TAU); ctx.fill();
+
+      // head + long antennae at the front
+      ctx.fillStyle = '#7c8b48';
+      ctx.beginPath(); ctx.ellipse(len * 0.46, 0, b.r * 0.30, b.r * 0.24, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#3d4526';
+      ctx.beginPath(); ctx.arc(len * 0.52, -b.r * 0.10, b.r * 0.08, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(len * 0.52, b.r * 0.10, b.r * 0.08, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#6f7d3f'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(len * 0.52, -b.r * 0.1); ctx.lineTo(len * 0.72, -b.r * 0.55); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(len * 0.52, b.r * 0.1); ctx.lineTo(len * 0.72, b.r * 0.55); ctx.stroke();
+
       if (!b.skFrozen) {
-        // a motion blur trail while it darts
-        ctx.globalAlpha = 0.3;
-        ctx.fillStyle = '#8a7850';
-        ctx.beginPath(); ctx.ellipse(-b.r * 1.6, 0, b.r * 0.9, b.r * 0.14, 0, 0, TAU); ctx.fill();
+        // a long motion blur trail while it darts
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = '#a3b062';
+        ctx.beginPath(); ctx.ellipse(-len * 0.75, 0, b.r * 1.2, b.r * 0.10, 0, 0, TAU); ctx.fill();
         ctx.globalAlpha = 1;
       }
+      ctx.restore();
       break;
+    }
     case 'cricket':
       // dark body, long back legs, antennae
       ctx.strokeStyle = '#3c3a28'; ctx.lineWidth = 2.8; ctx.lineCap = 'round';

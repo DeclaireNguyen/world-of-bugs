@@ -105,7 +105,7 @@ window.CFG = {
     beetle:     { speed: 40, r: 18, pts: 25, archetype: 'tank', bounce: true, armorClosed: 2.0, armorOpen: 5.0, armorWarn: 0.5, closedSlow: 0.45 },
     // meadow-only cast
     grasshopper: { speed: 14, dash: 165, r: 15, pts: 40, archetype: 'dasher', hover: 0.55, dashTime: 0.4, telegraph: 0.24 },
-    stick:      { speed: 26, r: 14, pts: 25, archetype: 'skitter' },
+    stick:      { speed: 26, r: 16, pts: 25, archetype: 'skitter' },
     // night-only cast
     cricket:    { speed: 46, r: 14, pts: 12, archetype: 'hopper', hopTime: 0.28, restTime: 0.55 },
     ghostmoth:  { speed: 58, r: 15, pts: 15, archetype: 'phaser', phaseOn: 1.5, phaseOff: 1.1 },
