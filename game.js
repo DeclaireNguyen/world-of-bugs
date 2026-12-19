@@ -61,7 +61,7 @@ function fitField(scale) {
 function camTargetFor(fieldScale) {
   const maxW = CFG.BASE_W * CFG.FIELD_VIEW_MAX, maxH = CFG.BASE_H * CFG.FIELD_VIEW_MAX;
   const pinW = 2 * CFG.FIELD_HW * CFG.FIELD_START_SCALE, pinH = 2 * CFG.FIELD_HH * CFG.FIELD_START_SCALE;
-  return Math.min(1,
+  return Math.min(CFG.CAM_ZOOM_MAX,
     maxW / (2 * CFG.FIELD_HW * fieldScale),
     maxH / (2 * CFG.FIELD_HH * fieldScale),
     pinW / (2 * CFG.FIELD_HW * fieldScale),
@@ -852,7 +852,7 @@ function startGame() {
   G.bugs = []; G.parts = []; G.pops = [];
   G.net = null; G.cooldownT = 0;
   G.netFade = [];
-  G.fieldScale = 0.72; fitField(G.fieldScale);
+  G.fieldScale = CFG.FIELD_START; fitField(G.fieldScale);
   G.camZoom = camTargetFor(G.fieldScale);
   G.elapsed = 0;
   G.energyMax = CFG.ENERGY_MAX_START;
@@ -925,8 +925,8 @@ function update(dt) {
   }
   if (G.mode === 'title' || G.mode === 'shop' || G.mode === 'album') {
     // preview matches the first frame of a run, so starting never pops the field
-    fitField(0.8);
-    G.camZoom = camTargetFor(0.8);
+    fitField(CFG.FIELD_START);
+    G.camZoom = camTargetFor(CFG.FIELD_START);
     if (G.bugs.length < 7) spawnBug('butterfly', rand(F.l + 80, F.r - 80), rand(F.t + 80, F.b - 80));
     for (const b of G.bugs) updateBug(b, dt);
     G.bugs = G.bugs.filter(b => !b.dead);
@@ -935,7 +935,7 @@ function update(dt) {
 
   /* play */
   G.elapsed += dt;
-  G.fieldScale = Math.min(CFG.FIELD_MAX_SCALE, 0.72 + G.elapsed * CFG.FIELD_GROWTH);
+  G.fieldScale = Math.min(CFG.FIELD_MAX_SCALE, CFG.FIELD_START + G.elapsed * CFG.FIELD_GROWTH);
   fitField(G.fieldScale);
   // Camera: the field's on-screen size is pinned, so growing the field zooms the camera out
   // instead of making the meadow fill more of the frame. FIELD_VIEW_MAX is only a hard cap.
@@ -2210,7 +2210,7 @@ window.addEventListener('keyup', e => {
 
 /* ==================== loop ==================== */
 applyMap(mapById(G.mapId));
-fitField(0.8);
+fitField(CFG.FIELD_START);
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
