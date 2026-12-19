@@ -737,8 +737,12 @@ function popMult(x, y, txt) {
 function updateSpawn(dt) {
   const w = G.wave;
   G.speedMult = Math.min(CFG.SPEED_MAX, 1 + CFG.SPEED_RAMP * (w - 1) + CFG.SCORE_SPEED * G.score);
-  // One catch, one more slot: cap 2 -> 3 -> 4 -> 5 ... (no wave jumps, no curves)
-  const capRaw = Math.min(CFG.BUG_CAP_MAX, CFG.BUG_CAP_BASE + CFG.BUG_CAP_STEP * G.caught);
+  // Each cap step costs one more catch than the last: +1 (total 1), +2 (total 3), +3 (total 6) ...
+  // so cap = 2 + the largest n with step * n(n+1)/2 <= caught.
+  const step = CFG.BUG_CAP_STEP;
+  let lvl = 0;
+  if (step > 0) lvl = Math.floor((Math.sqrt(1 + 8 * G.caught / step) - 1) / 2);
+  const capRaw = Math.min(CFG.BUG_CAP_MAX, CFG.BUG_CAP_BASE + lvl);
   let cap = Math.floor(capRaw);
   if (G.buffs.swarm > 0) cap = Math.min(CFG.BUG_CAP_MAX, Math.round(cap * CFG.BUFF_SWARM_CAP));
   // spawn speed still follows the wave, but the wave is now purely a timer

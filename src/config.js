@@ -34,7 +34,7 @@ window.CFG = {
   SPAWN_BASE: 1.8, SPAWN_DECAY: 0.92, SPAWN_MIN: 0.30,
   SPEED_RAMP: 0.035, SPEED_MAX: 1.9, SCORE_SPEED: 0.0004,
   BUG_CAP_BASE: 2, BUG_CAP_MAX: 24,
-  BUG_CAP_STEP: 1,                  // each caught bug raises the cap by this much: 2 -> 3 -> 4 -> ...
+  BUG_CAP_STEP: 1,                  // cap steps get more expensive: +1 catch (total 1), +2 (total 3), +3 (total 6) ...
   CATCH_TARGET_BASE: 2, CATCH_TARGET_PER_WAVE: 0.5,  // catches needed to fully unlock the wave's spawn/cap
   CATCH_CARRY: 0.5,                  // share of the wave's catch credit kept into the next wave
   SPAWN_UNLOCK_SHARE: 0.4,           // spawn speed unlocks at this share of the catch target (faster than the cap)

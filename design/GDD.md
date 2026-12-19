@@ -277,7 +277,7 @@ Cap chỉ tăng **từng bước một** theo số bọ đã bắt, nên mỗi l
 | `SPAWN_DECAY` | 0.92 | Mỗi wave khoảng cách nhân 0.92 |
 | `SPAWN_MIN` | 0.30 s | Sàn khoảng cách spawn |
 | `BUG_CAP_BASE` | 2 | Cap khởi điểm |
-| `BUG_CAP_STEP` | 1 | Mỗi con bắt được cộng vào cap (map tối 1.2): 2 → 3 → 4 → … |
+| `BUG_CAP_STEP` | 1 | Mỗi bậc cap đắt dần: +1 con (tổng 1) → +2 (tổng 3) → +3 (tổng 6)… cap 2 → 3 → 4 → 5; map tối 1.2 |
 | `BUG_CAP_MAX` | 24 | Trần |
 | `CATCH_TARGET_BASE` | 2 | Số bọ phải bắt trong wave 1 để mở khoá đủ spawn/cap của wave |
 | `CATCH_TARGET_PER_WAVE` | 1 | Cộng thêm mỗi wave |
