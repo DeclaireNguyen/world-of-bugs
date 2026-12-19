@@ -51,7 +51,7 @@ Chọn map ở màn hình title (lưu vào `netdrop_map`). Mỗi map đổi bả
 | Map | Tông màu | Ghi chú |
 |---|---|---|
 | `meadow` | xanh cỏ sáng trên nền nâu rêu | map gốc. `roster` đổi cast: beetle → **stick bug**. |
-| `night` | xanh đêm tối (`#0d0b1a`), sân xanh thẫm, hoa tím | khó hơn: `SPAWN_DECAY` 0.915, `SPAWN_MIN` 0.24, `DRAIN_BASE` 3.4, `FIELD_GROWTH` 0.0023, `BUG_CAP_STEP` 1.2. `roster`: fly → **cricket**, bee → **ghostmoth**, grasshopper → **spider**. `bugVariants` chỉ đổi màu moth/butterfly và base speed của beetle. |
+| `night` | xanh đêm tối (`#0d0b1a`), sân xanh thẫm, hoa tím | khó hơn: `SPAWN_MIN` 0.24, `DRAIN_BASE` 3.4, `FIELD_GROWTH` 0.0023, `BUG_CAP_PER_CATCH` 0.3. `roster`: fly → **cricket**, bee → **ghostmoth**, grasshopper → **spider**. `bugVariants` chỉ đổi màu moth/butterfly và base speed của beetle. |
 
 Override map được ghi đè trực tiếp lên `CFG` lúc `applyMap`, khôi phục từ bảng `BASE` trong `game.js` khi đổi map.
 Variant bọ không đụng vào `CFG.BUGS`: mỗi con bọ mang bản `stats`/`vc` (màu) riêng lúc spawn.
@@ -169,12 +169,12 @@ Mỗi bọ thường có **1/10000 cơ hội (`SHINY_ODDS`) là biến thể shi
 
 | Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
 |---|---|---|---|---|---|
-| moth | 36 | 16 | 8 | `drifter` | lang thang, hướng trôi chậm theo sine |
-| butterfly | 48 | 15 | 8 | `floater` | quỹ đạo Lissajous quanh một điểm neo trôi |
-| fly | 48 | 14 | 12 | `zigzag` | chạy thẳng theo chu kỳ, rồi rẽ; hai hướng chỉ chênh 20–45°, đổi hướng mỗi 1.3 s; telegraph 0.22 s trước khi rẽ |
-| bee | 72 | 14 | 15 | `orbiter` | bay vòng quanh điểm neo di chuyển |
-| beetle | 40 (chậm còn 18 khi đóng mai) | 18 | 25 | `tank` (mai giáp) | chậm, nặng, nảy tường; mai mở 5.0 s thì bắt được, đóng 2.0 s thì **lưới dội ra** và nó bò chậm lại; báo trước 0.5 s |
-| grasshopper | hover 14 / dash 165 | 15 | 40 | `dasher` | lượn 0.55 s, ngắm 0.24 s (có vạch telegraph), lao 0.4 s rồi nảy; chân sau dài gấp khúc |
+| moth | 36 | 16 | 4 | `drifter` | lang thang, hướng trôi chậm theo sine |
+| butterfly | 48 | 15 | 4 | `floater` | quỹ đạo Lissajous quanh một điểm neo trôi |
+| fly | 48 | 14 | 6 | `zigzag` | chạy thẳng theo chu kỳ, rồi rẽ; hai hướng chỉ chênh 20–45°, đổi hướng mỗi 1.3 s; telegraph 0.22 s trước khi rẽ |
+| bee | 90 | 14 | 8 | `orbiter` | bay vòng quanh điểm neo di chuyển; bán kính quỹ đạo 58–95 (rộng và ngẫu nhiên hơn) |
+| beetle | 40 (chậm còn 18 khi đóng mai) | 18 | 12 | `tank` (mai giáp) | chậm, nặng, nảy tường; mai mở 5.0 s thì bắt được, đóng 2.0 s thì **lưới dội ra** và nó bò chậm lại; báo trước 0.5 s |
+| grasshopper | hover 22 / dash 240 | 15 | 20 | `dasher` | lượn 0.32 s, ngắm 0.14 s (có vạch telegraph), lao 0.55 s rồi nảy; chân sau dài gấp khúc |
 | coin | 105 | 15 | 0 | `evader` | nảy tường, sống 9 s, cho 3–6 tiền |
 | buff_rapid | 140 | 14 | 0 | `evader` | buff giảm độ trễ lưới |
 | buff_wide | 126 | 14 | 0 | `evader` | buff tăng max cỡ lưới |
@@ -192,7 +192,7 @@ Mỗi map có cast riêng (roster đổi vài con). Thứ tự dưới đây the
 
    | Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
    |---|---|---|---|---|---|
-   | stick | 26 | 24 | 25 | `drifter` | bay lượn chậm bình thường; thân là vài que cùng màu với sân nên gần như khó thấy |
+   | stick | 26 | 24 | 12 | `drifter` | bay lượn chậm bình thường; thân dài nhiều đốt, 6 chân khớp, râu lượn sóng |
 5. **grasshopper** (cap ≥ 16) — con cuối, dạng `dasher` nhanh nhất
 
 **Map Night Bog (tối)**
@@ -201,25 +201,26 @@ Mỗi map có cast riêng (roster đổi vài con). Thứ tự dưới đây the
 
    | Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
    |---|---|---|---|---|---|
-   | cricket | 46 (lúc nhảy ×2.4) | 14 | 12 | `hopper` | nhảy 0.28 s rồi đứng yên 0.55 s, lặp lại |
+   | cricket | 46 (lúc nhảy ×2.4) | 14 | 6 | `hopper` | nhảy 0.28 s rồi đứng yên 0.55 s, lặp lại |
 3. **ghostmoth** (cap ≥ 8) — thay bee
 
    | Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
    |---|---|---|---|---|---|
-   | ghostmoth | 58 | 15 | 15 | `phaser` | hiện 1.5 s rồi **tàng hình hoàn toàn** 1.1 s; chỉ bắt được khi đang hiện |
+   | ghostmoth | 58 | 15 | 8 | `phaser` | hiện 1.5 s rồi **tàng hình hoàn toàn** 1.1 s; chỉ bắt được khi đang hiện |
 4. **beetle** (cap ≥ 12) — giữ nguyên, nhanh hơn 30%
 5. **spider** (cap ≥ 16) — thay grasshopper
 
    | Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
    |---|---|---|---|---|---|
-   | spider | 40 | 15 | 40 | `swinger` | tụt xuống trên tơ, đung đưa, **cắn mất 5% sinh lực**, rồi rút lên và thả chỗ khác |
+   | spider | 40 | 15 | 20 | `swinger` | tụt xuống trên tơ, đung đưa, **cắn mất 5% sinh lực**, rồi rút lên và thả chỗ khác |
 
 ### Triết lý cân bằng
 Mọi bọ đều "bắt là xong", nên độ khó đến từ **khả năng đoán trước** và **cách chúng di chuyển**:
 
 - **Độ khó nằm ở di chuyển**: fly rẽ theo chu kỳ nhưng hai hướng chỉ chênh 20–45° (dễ đoán hơn trước), grasshopper lao theo nhịp,
   evader nhanh và nảy tường. moth/butterfly/bee chậm và dễ đọc hơn → điểm thấp.
-- **Điểm tỉ lệ với độ khó** chứ không theo kích thước: moth/butterfly 8, fly 12, bee 15, beetle 25, grasshopper/spider 40.
+- **Điểm tỉ lệ với độ khó** chứ không theo kích thước: moth/butterfly 4, fly 6, bee 8, beetle 12, grasshopper/spider 20.
+- **Trọng số spawn tỉ lệ nghịch với điểm** (`SPAWN_W_REF / pts`, `SPAWN_W_REF` = 8): bọ càng giá trị càng hiếm. Ví dụ moth nặng 2.0, fly 1.33, bee 1.0, beetle 0.67, grasshopper 0.4.
 - **Beetle là bọ giáp theo nhịp**: mai mở **5.0 s** (bắt được), đóng **2.0 s** (lưới dội ra, có âm "clang"
   và dấu ×, không mất thêm sinh mệnh), báo trước **0.5 s** bằng nhấp nháy. Khi mai đóng, nó bò chậm lại
   (hệ số 0.45) vì mai nặng. Nhìn là phân biệt được: mai đóng = khối dome tối liền, đường nối dày;
@@ -264,7 +265,7 @@ Cap chỉ tăng **từng bước một** theo số bọ đã bắt, nên mỗi l
 ### Spawn
 - Mỗi lần spawn ra **đúng một con bọ** tại một vị trí ngẫu nhiên trong sân (không còn spawn theo cụm).
 - Chỉ bọ thường mới bị tính vào cap. **Bọ tiền và bọ buff không tính** vào max bọ, nên chúng luôn xuất hiện thêm. Con số dưới thanh sinh mệnh cũng đếm theo cách này.
-- Vì mỗi lần chỉ một con, tốc độ spawn là đòn bẩy chính để lấp sân: `SPAWN_BASE` 1.6 s xuống sàn `SPAWN_MIN` 0.22 s.
+- Vì mỗi lần chỉ một con, tốc độ spawn là đòn bẩy chính để lấp sân: `SPAWN_BASE` 1.8 s ở cap 2, giảm dần theo cap tới ~0.52 s ở cap 24 (sàn `SPAWN_MIN` 0.30 s).
 
 ---
 
@@ -273,34 +274,32 @@ Cap chỉ tăng **từng bước một** theo số bọ đã bắt, nên mỗi l
 | Thông số | Giá trị | Ý nghĩa |
 |---|---|---|
 | `WAVE_SECONDS` | 20 s | Mỗi wave dài 20 giây (có âm chuông) |
-| `SPAWN_BASE` | 1.8 s | Khoảng cách spawn ban đầu |
-| `SPAWN_DECAY` | 0.92 | Mỗi wave khoảng cách nhân 0.92 |
+| `SPAWN_BASE` | 1.8 s | Khoảng cách spawn khi cap = 2 |
+| `SPAWN_CAP_EXP` | 0.5 | Số mũ: spawn tỉ lệ thuận với cap nhưng dưới tuyến tính |
 | `SPAWN_MIN` | 0.30 s | Sàn khoảng cách spawn |
 | `BUG_CAP_BASE` | 2 | Cap khởi điểm |
 | `BUG_CAP_STEP` | 1 | Mỗi bậc cap đắt dần: +1 con (tổng 1) → +2 (tổng 3) → +3 (tổng 6)… cap 2 → 3 → 4 → 5; map tối 1.2 |
 | `BUG_CAP_MAX` | 24 | Trần |
-| `CATCH_TARGET_BASE` | 2 | Số bọ phải bắt trong wave 1 để mở khoá đủ spawn/cap của wave |
-| `CATCH_TARGET_PER_WAVE` | 1 | Cộng thêm mỗi wave |
 | `SPAWN_GRACE` | — | Nếu sân còn ≤ 1 con bọ, spawn ngay lập tức thay vì chờ |
 | `SPEED_RAMP` | 0.035 | Tốc độ bọ tăng mỗi wave |
 | `SPEED_MAX` | 1.9 | Trần hệ số tốc độ |
 | `SCORE_SPEED` | 0.0004 | Tốc độ còn tăng nhẹ theo điểm |
 
 ```
-target        = 2 + 0.5 × (wave − 1)                // số bọ cần bắt trong wave
-spawnUnlock   = clamp(số_bắt_trong_wave / (target × 0.4), 0, 1)   // dùng cho tốc độ spawn
-potInterval   = max(0.30, 1.8 × 0.92^(wave−1))
-spawnInterval = 1.8 + (potInterval − 1.8) × spawnUnlock
-cap           = floor(min(24, 2 + 0.25 × tổng_bọ_đã_bắt))   // tăng dần từng con một
+target        = 2 + 0.5 × (wave − 1)                // chỉ dùng cho hiển thị
+spawnInterval = max(0.30, 1.8 × (2 / cap) ^ 0.5)
+cap           = 2 + số_bậc_lớn_nhất_sao_cho step × n(n+1)/2 ≤ tổng_bọ_đã_bắt   // mỗi bậc +1 con
 speedMult     = min(1.9, 1 + 0.035 × (wave−1) + 0.0004 × score)
 ```
 
 Cap giờ **chỉ phụ thuộc số bọ đã bắt trong cả ván**, tăng đều từng con một (không còn nhảy 2–3 số mỗi wave),
-nên tốc độ nới cap ổn định. Wave chỉ còn là đồng hồ: nó điều khiển tốc độ spawn, tốc độ bọ và âm chuông.
+nên tốc độ nới cap ổn định. Wave chỉ còn là đồng hồ: nó điều khiển tốc độ bọ, âm chuông và
+`CATCH_CARRY` (50%) số bọ đã bắt giữ lại khi sang wave mới.
 
-Tốc độ spawn vẫn là **điều kiện AND giữa thời gian và kỹ năng**: wave quyết định *tiềm năng*,
-nhưng chỉ được mở khoá bằng số bọ **thực sự bắt được trong wave đó**.
-Sang wave mới vẫn giữ lại `CATCH_CARRY` (50%) số bọ đã bắt của wave trước.
+**Spawn bám theo cap**: khoảng cách spawn = `SPAWN_BASE × (cap₀ / cap)^0.5` với `cap₀ = BUG_CAP_BASE` (2).
+Tức là cap càng lớn, bọ càng được lấp nhanh (tỉ lệ thuận với cap), nhưng theo căn bậc hai nên
+có hiệu suất giảm dần: cap 2 → 1.8 s, cap 8 → 0.9 s, cap 16 → 0.64 s, cap 24 → 0.52 s.
+Sàn 0.30 s chỉ chạm khi cap vượt ~72, nên late game không còn bị dồn spawn quá nhanh.
 
 Bọ spawn thành cụm ở một vị trí ngẫu nhiên trong sân, không quá cap.
 

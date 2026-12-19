@@ -61,7 +61,7 @@ function fitField(scale) {
 function camTargetFor(fieldScale) {
   const maxW = CFG.BASE_W * CFG.FIELD_VIEW_MAX, maxH = CFG.BASE_H * CFG.FIELD_VIEW_MAX;
   const pinW = 2 * CFG.FIELD_HW * CFG.FIELD_START_SCALE, pinH = 2 * CFG.FIELD_HH * CFG.FIELD_START_SCALE;
-  return Math.min(1.12,
+  return Math.min(1,
     maxW / (2 * CFG.FIELD_HW * fieldScale),
     maxH / (2 * CFG.FIELD_HH * fieldScale),
     pinW / (2 * CFG.FIELD_HW * fieldScale),
@@ -73,7 +73,7 @@ const inField = p => p.x >= F.l && p.x <= F.r && p.y >= F.t && p.y <= F.b;
 // The base tuning lives in CFG; the active map can override some of it.
 // applyMap() writes the overrides straight into CFG and restores BASE when switching back.
 const BASE = {
-  SPAWN_DECAY: CFG.SPAWN_DECAY, SPAWN_MIN: CFG.SPAWN_MIN, DRAIN_BASE: CFG.DRAIN_BASE,
+  SPAWN_BASE: CFG.SPAWN_BASE, SPAWN_MIN: CFG.SPAWN_MIN, DRAIN_BASE: CFG.DRAIN_BASE,
   FIELD_GROWTH: CFG.FIELD_GROWTH, BUG_CAP_STEP: CFG.BUG_CAP_STEP,
 };
 
@@ -240,16 +240,20 @@ function pickType() {
   // the map's roster swaps some bugs for map-specific ones (e.g. stick bug instead of beetle)
   const R = (G.map && G.map.roster) || {};
   const id = k => R[k] || k;
-  const pool = [['moth', 3], ['butterfly', 1.4]];
-  if (cap >= I.fly) pool.push([id('fly'), 2.2]);
-  if (cap >= I.bee) pool.push([id('bee'), 1.6]);
-  if (cap >= I.beetle) pool.push([id('beetle'), 1.2]);
-  if (cap >= I.grasshopper) pool.push([id('grasshopper'), 1]);
+  const pool = ['moth', 'butterfly'];
+  if (cap >= I.fly) pool.push(id('fly'));
+  if (cap >= I.bee) pool.push(id('bee'));
+  if (cap >= I.beetle) pool.push(id('beetle'));
+  if (cap >= I.grasshopper) pool.push(id('grasshopper'));
+  // spawn weight is inversely proportional to a bug's points: rarer bugs are worth more
   let sum = 0;
-  for (const p of pool) sum += p[1];
+  for (const k of pool) sum += (CFG.SPAWN_W_REF || 8) / Math.max(1, CFG.BUGS[k].pts);
   let r = Math.random() * sum;
-  for (const p of pool) { r -= p[1]; if (r <= 0) return p[0]; }
-  return pool[0][0];
+  for (const k of pool) {
+    r -= (CFG.SPAWN_W_REF || 8) / Math.max(1, CFG.BUGS[k].pts);
+    if (r <= 0) return k;
+  }
+  return pool[0];
 }
 
 function spawnOne(typeKey) {
@@ -280,7 +284,8 @@ function spawnBug(key, x, y) {
       b.w1 = rand(0.8, 1.2); b.w2 = rand(0.6, 0.95);
       break;
     case 'orbiter':
-      b.ax = x; b.ay = y; b.ang = rand(0, TAU); b.R = rand(40, 66); b.orbT = rand(0, 5);
+      b.ax = x; b.ay = y; b.ang = rand(0, TAU);
+      b.R = rand(t.orbitMin || 40, t.orbitMax || 66); b.orbT = rand(0, 5);
       break;
     case 'zigzag':
       b.turnT = rand(0, t.turnEvery * 0.6); b.telT = 0; b.turnDir = 1;
@@ -745,11 +750,10 @@ function updateSpawn(dt) {
   const capRaw = Math.min(CFG.BUG_CAP_MAX, CFG.BUG_CAP_BASE + lvl);
   let cap = Math.floor(capRaw);
   if (G.buffs.swarm > 0) cap = Math.min(CFG.BUG_CAP_MAX, Math.round(cap * CFG.BUFF_SWARM_CAP));
-  // spawn speed still follows the wave, but the wave is now purely a timer
-  const target = CFG.CATCH_TARGET_BASE + CFG.CATCH_TARGET_PER_WAVE * (w - 1);
-  const spawnUnlock = clamp(G.caughtWave / (target * CFG.SPAWN_UNLOCK_SHARE), 0, 1);
-  const potInterval = Math.max(CFG.SPAWN_MIN, CFG.SPAWN_BASE * Math.pow(CFG.SPAWN_DECAY, w - 1));
-  const interval = (CFG.SPAWN_BASE + (potInterval - CFG.SPAWN_BASE) * spawnUnlock)
+  // spawn speed is proportional to the cap (sub-linear): the bigger the field,
+  // the faster bugs come back - but with diminishing returns, so late game
+  // (cap near BUG_CAP_MAX) doesn't flood the field.
+  const interval = Math.max(CFG.SPAWN_MIN, CFG.SPAWN_BASE * Math.pow(CFG.BUG_CAP_BASE / Math.max(1, cap), CFG.SPAWN_CAP_EXP))
     * (G.buffs.swarm > 0 ? CFG.BUFF_SWARM_SPAWN : 1);
   G.bugCapNow = cap;
   G.capSeen = Math.max(G.capSeen || 0, cap);
@@ -848,7 +852,7 @@ function startGame() {
   G.bugs = []; G.parts = []; G.pops = [];
   G.net = null; G.cooldownT = 0;
   G.netFade = [];
-  G.fieldScale = 1.0; fitField(G.fieldScale);
+  G.fieldScale = 0.72; fitField(G.fieldScale);
   G.camZoom = camTargetFor(G.fieldScale);
   G.elapsed = 0;
   G.energyMax = CFG.ENERGY_MAX_START;
@@ -921,8 +925,8 @@ function update(dt) {
   }
   if (G.mode === 'title' || G.mode === 'shop' || G.mode === 'album') {
     // preview matches the first frame of a run, so starting never pops the field
-    fitField(1.0);
-    G.camZoom = camTargetFor(1.0);
+    fitField(0.8);
+    G.camZoom = camTargetFor(0.8);
     if (G.bugs.length < 7) spawnBug('butterfly', rand(F.l + 80, F.r - 80), rand(F.t + 80, F.b - 80));
     for (const b of G.bugs) updateBug(b, dt);
     G.bugs = G.bugs.filter(b => !b.dead);
@@ -931,7 +935,7 @@ function update(dt) {
 
   /* play */
   G.elapsed += dt;
-  G.fieldScale = Math.min(CFG.FIELD_MAX_SCALE, 1.0 + G.elapsed * CFG.FIELD_GROWTH);
+  G.fieldScale = Math.min(CFG.FIELD_MAX_SCALE, 0.72 + G.elapsed * CFG.FIELD_GROWTH);
   fitField(G.fieldScale);
   // Camera: the field's on-screen size is pinned, so growing the field zooms the camera out
   // instead of making the meadow fill more of the frame. FIELD_VIEW_MAX is only a hard cap.
@@ -2206,7 +2210,7 @@ window.addEventListener('keyup', e => {
 
 /* ==================== loop ==================== */
 applyMap(mapById(G.mapId));
-fitField(1.0);
+fitField(0.8);
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);

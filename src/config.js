@@ -6,8 +6,8 @@ window.CFG = {
   FIELD_CX: 500, FIELD_CY: 308, FIELD_HW: 448, FIELD_HH: 252,
   FIELD_GROWTH: 0.0020,     // field scale per second survived
   FIELD_MAX_SCALE: 2.0,
-  FIELD_VIEW_MAX: 0.95,     // hard cap: the field never fills more than this share of the frame
-  FIELD_START_SCALE: 1.06,  // field scale pinned on screen at the start of a run
+  FIELD_VIEW_MAX: 0.8,      // hard cap: the field never fills more than this share of the frame
+  FIELD_START_SCALE: 0.72,  // field scale pinned on screen - the same in the menu and in play
 
   // net: rectangle dragged from corner A to the opposite corner B
   RECT_MIN: 40, RECT_MAX: 150,
@@ -31,16 +31,16 @@ window.CFG = {
 
   // difficulty
   WAVE_SECONDS: 20,
-  SPAWN_BASE: 1.8, SPAWN_DECAY: 0.92, SPAWN_MIN: 0.30,
+  SPAWN_BASE: 1.8, SPAWN_MIN: 0.30,
+  SPAWN_CAP_EXP: 0.5,                // spawn interval = SPAWN_BASE x (BUG_CAP_BASE / cap)^EXP
   SPEED_RAMP: 0.035, SPEED_MAX: 1.9, SCORE_SPEED: 0.0004,
   BUG_CAP_BASE: 2, BUG_CAP_MAX: 24,
   BUG_CAP_STEP: 1,                  // cap steps get more expensive: +1 catch (total 1), +2 (total 3), +3 (total 6) ...
-  CATCH_TARGET_BASE: 2, CATCH_TARGET_PER_WAVE: 0.5,  // catches needed to fully unlock the wave's spawn/cap
   CATCH_CARRY: 0.5,                  // share of the wave's catch credit kept into the next wave
-  SPAWN_UNLOCK_SHARE: 0.4,           // spawn speed unlocks at this share of the catch target (faster than the cap)
   SPAWN_GRACE: 2.5,                  // if the field is (almost) empty, spawn immediately instead of waiting  // spawn order: each entry unlocks one step of the cap, one at a time.
   // New bug types are introduced by the biggest bug cap reached in the run, not by the wave number.
   INTRO_CAP: { fly: 5, bee: 8, beetle: 12, grasshopper: 16 },
+  SPAWN_W_REF: 8,                   // spawn weight = SPAWN_W_REF / points (inverse of a bug's value)
   // buffs (unlocked / upgraded with money)
   BUFF_MAX_LEVEL: 5,
   BUFF_COST: [15, 30, 55, 90, 140],   // cost to reach the next level (index = current level)
@@ -79,7 +79,6 @@ window.CFG = {
         flower: '#7a6bd8', flowerIn: '#4a3fa0',
       },
       overrides: {
-        SPAWN_DECAY: 0.915,        // spawn speeds up a little faster
         SPAWN_MIN: 0.24,
         DRAIN_BASE: 3.4,          // the bar runs out a little sooner
         FIELD_GROWTH: 0.0023,
@@ -97,18 +96,18 @@ window.CFG = {
 
   // bugs: speed u/s, r, pts
   BUGS: {
-    moth:       { speed: 36, r: 16, pts: 8,  archetype: 'drifter' },
-    fly:        { speed: 48, r: 14, pts: 12, archetype: 'zigzag', turnEvery: 1.3, telegraph: 0.22, turnMin: 20, turnMax: 45 },
-    butterfly:  { speed: 48, r: 15, pts: 8,  archetype: 'floater' },
-    bee:        { speed: 72, r: 14, pts: 15, archetype: 'orbiter' },
-    beetle:     { speed: 40, r: 18, pts: 25, archetype: 'tank', bounce: true, armorClosed: 2.0, armorOpen: 5.0, armorWarn: 0.5, closedSlow: 0.45 },
+    moth:       { speed: 36, r: 16, pts: 4,  archetype: 'drifter' },
+    fly:        { speed: 48, r: 14, pts: 6,  archetype: 'zigzag', turnEvery: 1.3, telegraph: 0.22, turnMin: 20, turnMax: 45 },
+    butterfly:  { speed: 48, r: 15, pts: 4,  archetype: 'floater' },
+    bee:        { speed: 90, r: 14, pts: 8,  archetype: 'orbiter', orbitMin: 58, orbitMax: 95 },
+    beetle:     { speed: 40, r: 18, pts: 12, archetype: 'tank', bounce: true, armorClosed: 2.0, armorOpen: 5.0, armorWarn: 0.5, closedSlow: 0.45 },
     // meadow-only cast
-    grasshopper: { speed: 14, dash: 165, r: 15, pts: 40, archetype: 'dasher', hover: 0.55, dashTime: 0.4, telegraph: 0.24 },
-    stick:      { speed: 26, r: 24, pts: 25, archetype: 'drifter' },
+    grasshopper: { speed: 22, dash: 240, r: 15, pts: 20, archetype: 'dasher', hover: 0.32, dashTime: 0.55, telegraph: 0.14 },
+    stick:      { speed: 26, r: 24, pts: 12, archetype: 'drifter' },
     // night-only cast
-    cricket:    { speed: 46, r: 14, pts: 12, archetype: 'hopper', hopTime: 0.28, restTime: 0.55 },
-    ghostmoth:  { speed: 58, r: 15, pts: 15, archetype: 'phaser', phaseOn: 1.5, phaseOff: 1.1 },
-    spider:     { speed: 40, r: 15, pts: 40, archetype: 'swinger', biteFrac: 0.05 },
+    cricket:    { speed: 46, r: 14, pts: 6,  archetype: 'hopper', hopTime: 0.28, restTime: 0.55 },
+    ghostmoth:  { speed: 58, r: 15, pts: 8,  archetype: 'phaser', phaseOn: 1.5, phaseOff: 1.1 },
+    spider:     { speed: 40, r: 15, pts: 20, archetype: 'swinger', biteFrac: 0.05 },
     coin:       { speed: 105, r: 15, pts: 0,  archetype: 'evader' },
     buff_rapid: { speed: 140, r: 14, pts: 0,  archetype: 'evader', buff: 'rapid' },
     buff_wide:  { speed: 126, r: 14, pts: 0,  archetype: 'evader', buff: 'wide' },
