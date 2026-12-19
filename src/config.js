@@ -27,7 +27,7 @@ window.CFG = {
   // so the bar can hold up to 2.0 bars worth = 200.
   ENERGY_START: 80, ENERGY_MAX: 200,
   ENERGY_MAX_START: 99, ENERGY_MAX_GROWTH: 0.3,  // the bar's ceiling starts low and grows to ENERGY_MAX
-  DRAIN_BASE: 2, DRAIN_RAMP: 0.021,
+  DRAIN_BASE: 2.5, DRAIN_RAMP: 0.03,
   ENERGY_PICKUP_FRAC: 0.10,           // coin / buff bugs: a flat 10% of the bar
   MISS_PENALTY_FRAC: 0.10,            // energy lost on an empty drop = 10% of the bar's current maximum
 
@@ -44,7 +44,6 @@ window.CFG = {
   SPAWN_GRACE: 2.5,                  // if the field is (almost) empty, spawn immediately instead of waiting  // spawn order: each entry unlocks one step of the cap, one at a time.
   // New bug types are introduced by the biggest bug cap reached in the run, not by the wave number.
   INTRO_CAP: { fly: 5, bee: 8, beetle: 12, grasshopper: 16 },
-  SPAWN_W_REF: 8,                   // spawn weight = SPAWN_W_REF / points (inverse of a bug's value)
   // buffs (unlocked / upgraded with money)
   BUFF_MAX_LEVEL: 5,
   BUFF_COST: [15, 30, 55, 90, 140],   // cost to reach the next level (index = current level)

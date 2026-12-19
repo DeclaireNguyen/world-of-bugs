@@ -134,8 +134,8 @@ Chỉ có con số hiển thị ở HUD và highscore là số bọ.
 |---|---|
 | Bắt đầu | `ENERGY_START` = 80 (0.8 thanh), bị kẹp theo trần hiện tại |
 | Trần lúc đầu | `ENERGY_MAX_START` = 99, mỗi giây +0.3 tới `ENERGY_MAX` = 200 (2 thanh) |
-| Hao cơ bản | `DRAIN_BASE` = 2 / giây |
-| Gia tốc hao | `DRAIN_RAMP` = 0.021 / giây cho mỗi giây sống |
+| Hao cơ bản | `DRAIN_BASE` = 2.5 / giây |
+| Gia tốc hao | `DRAIN_RAMP` = 0.03 / giây cho mỗi giây sống |
 | Hồi khi bắt bọ thường | **đúng bằng tổng điểm bọ × multi multiplier** (moth/butterfly 4, fly 6, bee 8, beetle 12, grasshopper/spider 20...) |
 | Hồi khi bắt bọ tiền / bọ buff | 10% trần thanh hiện tại (`ENERGY_PICKUP_FRAC`) |
 | Phạt khi thả trượt (không bắt được con nào) | `MISS_PENALTY_FRAC` = 0.10 → mất 10% trần thanh hiện tại |
@@ -220,7 +220,7 @@ Mọi bọ đều "bắt là xong", nên độ khó đến từ **khả năng đ
 - **Độ khó nằm ở di chuyển**: fly rẽ theo chu kỳ nhưng hai hướng chỉ chênh 20–45° (dễ đoán hơn trước), grasshopper lao theo nhịp,
   evader nhanh và nảy tường. moth/butterfly/bee chậm và dễ đọc hơn → điểm thấp.
 - **Điểm tỉ lệ với độ khó** chứ không theo kích thước: moth/butterfly 4, fly 6, bee 8, beetle 12, grasshopper/spider 20.
-- **Trọng số spawn tỉ lệ nghịch với điểm** (`SPAWN_W_REF / pts`, `SPAWN_W_REF` = 8): bọ càng giá trị càng hiếm. Ví dụ moth nặng 2.0, fly 1.33, bee 1.0, beetle 0.67, grasshopper 0.4.
+- **Mọi bọ trong pool spawn đều nhau** (không còn trọng số theo điểm).
 - **Beetle là bọ giáp theo nhịp**: mai mở **5.0 s** (bắt được), đóng **2.0 s** (lưới dội ra, có âm "clang"
   và dấu ×, không mất thêm sinh mệnh), báo trước **0.5 s** bằng nhấp nháy. Khi mai đóng, nó bò chậm lại
   (hệ số 0.45) vì mai nặng. Nhìn là phân biệt được: mai đóng = khối dome tối liền, đường nối dày;

@@ -245,15 +245,8 @@ function pickType() {
   if (cap >= I.bee) pool.push(id('bee'));
   if (cap >= I.beetle) pool.push(id('beetle'));
   if (cap >= I.grasshopper) pool.push(id('grasshopper'));
-  // spawn weight is inversely proportional to a bug's points: rarer bugs are worth more
-  let sum = 0;
-  for (const k of pool) sum += (CFG.SPAWN_W_REF || 8) / Math.max(1, CFG.BUGS[k].pts);
-  let r = Math.random() * sum;
-  for (const k of pool) {
-    r -= (CFG.SPAWN_W_REF || 8) / Math.max(1, CFG.BUGS[k].pts);
-    if (r <= 0) return k;
-  }
-  return pool[0];
+  // every bug in the pool is equally likely - no rarity weighting
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function spawnOne(typeKey) {
