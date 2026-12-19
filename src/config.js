@@ -2,8 +2,8 @@
 window.CFG = {
   // world
   BASE_W: 1000, BASE_H: 640,
-  FIELD: { l: 52, t: 56, r: 948, b: 620 },
-  FIELD_CX: 500, FIELD_CY: 338, FIELD_HW: 448, FIELD_HH: 282,
+  FIELD: { l: 52, t: 56, r: 948, b: 584 },
+  FIELD_CX: 500, FIELD_CY: 320, FIELD_HW: 448, FIELD_HH: 264,
   FIELD_GROWTH: 0.0020,     // field scale per second survived
   FIELD_MAX_SCALE: 2.0,
   FIELD_VIEW_MAX: 0.95,     // hard cap: the field never fills more than this share of the frame

@@ -31,8 +31,8 @@ Vòng lặp mơ ước: *quét sân → dự đoán → chọn cỡ lưới → 
 | Thông số | Giá trị | Ý nghĩa |
 |---|---|---|
 | `BASE_W × BASE_H` | 1000 × 640 | Thế giới logic, được letterbox vào cửa sổ |
-| Tâm sân | (500, 338) | `FIELD_CX`, `FIELD_CY` |
-| Nửa rộng / nửa cao gốc | 448 / 282 | `FIELD_HW`, `FIELD_HH` |
+| Tâm sân | (500, 320) | `FIELD_CX`, `FIELD_CY` |
+| Nửa rộng / nửa cao gốc | 448 / 264 | `FIELD_HW`, `FIELD_HH` |
 | `FIELD_GROWTH` | 0.0020 / giây | Sân nở ra theo thời gian sống |
 | `FIELD_MAX_SCALE` | 2.0 | Trần nở |
 | `FIELD_VIEW_MAX` | 0.8 | Trần cứng: sân không bao giờ chiếm quá 80% khung hình |
