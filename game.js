@@ -211,7 +211,7 @@ const G = {
   coinT: 7, buffT: 12,
   buffs: {},                 // active buffs: id -> time left
   runMoney: 0,
-  landFx: null, nearFx: null,
+  landFx: null, nearFx: null, fly: [],
   shakeT: 0, shakeAmp: 0,
   freeze: 0,
   overT: 0, overShown: 0,
@@ -488,7 +488,6 @@ function updateBug(b, dt) {
     case 'swinger': {
       // spider: drop on a thread, sway, bite the player if it reaches the ground, climb back
       b.swT += dt;
-      const swing = Math.sin(b.swT * 2.2) * 0.35;
       if (b.swState === 'descend') {
         b.thread += 190 * dt;
         if (b.thread >= b.threadMax) { b.thread = b.threadMax; b.swState = 'sway'; b.swT = 0; }
@@ -511,7 +510,8 @@ function updateBug(b, dt) {
           b.bit = false; b.swState = 'descend'; b.swT = 0;
         }
       }
-      b.x = b.sx + Math.sin(swing) * b.thread * 0.5;
+      // hangs straight down: it only moves up and down, never left or right
+      b.x = b.sx;
       b.y = F.t + 6 + b.thread;
       break;
     }
@@ -614,7 +614,6 @@ function judge(n) {
   const halfW = n.w / 2, halfH = n.h / 2;
   for (const b of G.bugs) {
     if (b.dead) continue;
-    if (b.phHidden) continue;   // a ghost moth that is phased out cannot be caught
     const dx = b.x - n.cx, dy = b.y - n.cy;
     const ex = Math.abs(dx) - halfW, ey = Math.abs(dy) - halfH; // gap to the nearest edge (<=0 = inside)
     const pad = b.r * CFG.CATCH_FUDGE;
@@ -627,6 +626,7 @@ function judge(n) {
       }
       caught++;
       b.dead = true;
+      G.fly.push({ b, t: 0, life: 0.34, x0: b.x, y0: b.y });
       if (b.type !== 'coin') album.add((G.map || CFG.MAPS[0]).id, b.type, b.shiny);
       if (b.type === 'coin') {
         coinCaught = true;
@@ -753,7 +753,13 @@ function updateSpawn(dt) {
   // spawn speed is proportional to the cap (sub-linear): the bigger the field,
   // the faster bugs come back - but with diminishing returns, so late game
   // (cap near BUG_CAP_MAX) doesn't flood the field.
-  const interval = Math.max(CFG.SPAWN_MIN, CFG.SPAWN_BASE * Math.pow(CFG.BUG_CAP_BASE / Math.max(1, cap), CFG.SPAWN_CAP_EXP))
+  // Two limits, ANDed - the slower one wins:
+  //   cap limit  : a bigger field refills faster (sub-linear)
+  //   time limit : starts strict and eases down as the run goes on
+  // Because the cap climbs fast, the time limit is what keeps the early game calm.
+  const timeLimit = Math.max(CFG.SPAWN_MIN, CFG.SPAWN_MIN_START - CFG.SPAWN_MIN_RAMP * G.elapsed);
+  const capLimit = CFG.SPAWN_BASE * Math.pow(CFG.BUG_CAP_BASE / Math.max(1, cap), CFG.SPAWN_CAP_EXP);
+  const interval = Math.max(timeLimit, capLimit)
     * (G.buffs.swarm > 0 ? CFG.BUFF_SWARM_SPAWN : 1);
   G.bugCapNow = cap;
   G.capSeen = Math.max(G.capSeen || 0, cap);
@@ -849,7 +855,7 @@ function startGame() {
   G.mode = 'play';
   applyMap(mapById(G.mapId));
   G.score = 0; G.shown = 0;
-  G.bugs = []; G.parts = []; G.pops = [];
+  G.bugs = []; G.parts = []; G.pops = []; G.fly = [];
   G.net = null; G.cooldownT = 0;
   G.netFade = [];
   G.fieldScale = CFG.FIELD_START; fitField(G.fieldScale);
@@ -911,6 +917,8 @@ function update(dt) {
   G.parts = G.parts.filter(p => p.t < p.life);
   for (const p of G.pops) { p.t += dt; p.y -= 26 * dt; }
   G.pops = G.pops.filter(p => p.t < p.life);
+  for (const f of G.fly) f.t += dt;
+  G.fly = G.fly.filter(f => f.t < f.life);
   if (G.landFx) { G.landFx.t += dt; if (G.landFx.t > 0.5) G.landFx = null; }
   for (const n of G.netFade) n.t += dt;
   G.netFade = G.netFade.filter(n => n.t < n.landT + 0.3);
@@ -1039,19 +1047,22 @@ function drawWings(b, flap, col1, col2) {
   wing(1, b.r * 0.95, b.r * 0.55, 0.55, col2 || col1);
 }
 
-function drawBug(b) {
+function drawBug(b, f) {
   const fading = b.life !== Infinity && b.life < 1.2 ? clamp(b.life / 1.2, 0.15, 1) : 1;
-  const s = (0.6 + b.spawnT * 0.4) * (b.life !== Infinity ? 1 + Math.sin(G.t * 8) * 0.05 : 1);
+  const s = (0.6 + b.spawnT * 0.4) * (b.life !== Infinity ? 1 + Math.sin(G.t * 8) * 0.05 : 1) * (f ? f.scale : 1);
   ctx.save();
-  ctx.globalAlpha = fading;
+  ctx.globalAlpha = fading * (f ? f.alpha : 1);
   ctx.translate(b.x, b.y);
   ctx.rotate(b.head);
   ctx.scale(s, s);
 
-  ctx.fillStyle = 'rgba(0,0,0,0.10)';
-  ctx.beginPath();
-  ctx.ellipse(2, 4, b.r * 1.05, b.r * 0.9, 0, 0, TAU);
-  ctx.fill();
+  // shadow (skipped while a ghost moth is phased out: it hides entirely)
+  if (!b.phHidden) {
+    ctx.fillStyle = 'rgba(0,0,0,0.10)';
+    ctx.beginPath();
+    ctx.ellipse(2, 4, b.r * 1.05, b.r * 0.9, 0, 0, TAU);
+    ctx.fill();
+  }
 
   // map variant: a soft glow marks bugs whose stats were retuned by the active map
 
@@ -1170,37 +1181,47 @@ function drawBug(b) {
       ctx.beginPath(); ctx.moveTo(b.r * 1.05, b.r * 0.15); ctx.lineTo(b.r * 1.6, b.r * 0.5); ctx.stroke();
       break;
     case 'stick': {
-      // a bug made of a few plain sticks, in a shade CLOSE to the field (not identical)
+      // walking stick: a kinked twig body with elbow-jointed legs, tinted just off the field
       const fc = (G.map && G.map.colors && G.map.colors.field) || '#a9c964';
       const shade = (hex, k) => {
         const n = parseInt(hex.slice(1), 16);
         const ch = s => Math.max(0, Math.min(255, Math.round(((n >> s) & 255) * k)));
         return 'rgb(' + ch(16) + ',' + ch(8) + ',' + ch(0) + ')';
       };
-      const body = shade(fc, 0.86), limbs = shade(fc, 0.74);
-      const len = b.r * 4.4;
+      const body = shade(fc, 0.78), limb = shade(fc, 0.64), joint = shade(fc, 0.52);
+      const L = b.r * 2.2;
       ctx.save();
-      ctx.rotate(Math.sin(G.t * 2 + b.phase) * 0.04);
-      ctx.lineCap = 'round';
-      // legs
-      ctx.strokeStyle = limbs;
-      ctx.lineWidth = 3;
+      ctx.rotate(Math.sin(G.t * 1.6 + b.phase) * 0.05);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      // three pairs of legs, each with an elbow
+      ctx.strokeStyle = limb; ctx.lineWidth = 2.6;
       for (const side of [-1, 1]) {
-        for (const off of [-0.55, 0, 0.55]) {
+        for (const leg of [[-L * 0.5, -0.4], [0, 0.2], [L * 0.45, 0.8]]) {
+          const ox = leg[0], dir = leg[1];
           ctx.beginPath();
-          ctx.moveTo(off * b.r, side * b.r * 0.1);
-          ctx.lineTo(off * b.r - b.r * 0.5, side * b.r * 1.15);
+          ctx.moveTo(ox, side * b.r * 0.08);
+          ctx.lineTo(ox + dir * b.r * 0.35, side * b.r * 0.7);
+          ctx.lineTo(ox + dir * b.r * 0.55 - b.r * 0.3, side * b.r * 1.25);
           ctx.stroke();
         }
       }
-      // body + head
-      ctx.strokeStyle = body;
-      ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(-len * 0.5, 0); ctx.lineTo(len * 0.42, 0); ctx.stroke();
-      // antennae
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(len * 0.42, 0); ctx.lineTo(len * 0.6, -b.r * 0.55); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(len * 0.42, 0); ctx.lineTo(len * 0.6, b.r * 0.55); ctx.stroke();
+      // body: one kinked polyline, not a straight bar
+      ctx.strokeStyle = body; ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      ctx.moveTo(-L, 0);
+      ctx.lineTo(-L * 0.3, -b.r * 0.06);
+      ctx.lineTo(L * 0.35, b.r * 0.06);
+      ctx.lineTo(L * 0.7, 0);
+      ctx.stroke();
+      // segment joints
+      ctx.fillStyle = joint;
+      for (const jx of [-L * 0.3, L * 0.35]) { ctx.beginPath(); ctx.arc(jx, 0, 1.8, 0, TAU); ctx.fill(); }
+      // head + antennae
+      ctx.fillStyle = body;
+      ctx.beginPath(); ctx.ellipse(L * 0.78, 0, b.r * 0.28, b.r * 0.2, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = limb; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(L * 0.85, 0); ctx.lineTo(L * 0.98, -b.r * 0.45); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(L * 0.85, 0); ctx.lineTo(L * 0.98, b.r * 0.45); ctx.stroke();
       ctx.restore();
       break;
     }
@@ -1900,8 +1921,8 @@ function drawShop() {
   ctx.fillText(String(wallet.money), CFG.BASE_W / 2 - 6, 94);
 
   G.shopRects = [];
-  const cardW = 560, cardH = 104, gap = 22;
-  const startY = 190;
+  const cardW = 560, cardH = 90, gap = 16;
+  const startY = 150;
   BUFFS.forEach((def, i) => {
     const x = (CFG.BASE_W - cardW) / 2, y = startY + i * (cardH + gap);
     const lv = wallet.level(def.id);
@@ -2040,6 +2061,12 @@ function draw() {
   drawFieldScore();
   for (const n of G.netFade) drawNet(n);
   for (const b of G.bugs) drawBug(b);
+  // caught bugs: pop bigger, lift, then shrink away as if swept into the net bag
+  for (const f of G.fly) {
+    const k = f.t / f.life;
+    f.b.x = f.x0; f.b.y = f.y0 - Math.sin(Math.min(1, k * 1.6) * Math.PI / 2) * 26 - k * 10;
+    drawBug(f.b, { scale: 1 + Math.sin(Math.min(1, k * 2.2) * Math.PI) * 0.45 - k * 0.75, alpha: 1 - k * k });
+  }
   if (G.net) drawNet(G.net);
   drawFx();
 
@@ -2092,6 +2119,13 @@ function draw() {
 let pointerId = null;
 
 function handleTap(p) {
+  // UI (HUD, menus, shop, album) is drawn at 1:1 screen space, but taps arrive in
+  // world space (already divided by the camera zoom) - so map back for UI hit tests.
+  const z = G.camZoom || 1;
+  const s = {
+    x: CFG.BASE_W / 2 + (p.x - CFG.BASE_W / 2) * z,
+    y: CFG.BASE_H / 2 + (p.y - CFG.BASE_H / 2) * z,
+  };
   if (G.mode === 'album') {
     // switch album map tab by tapping the top row
     const maps = CFG.MAPS;
@@ -2099,18 +2133,18 @@ function handleTap(p) {
     const totalW = maps.length * tabW + (maps.length - 1) * gap;
     maps.forEach((mm, i) => {
       const x = CFG.BASE_W / 2 - totalW / 2 + i * (tabW + gap);
-      if (p.x >= x && p.x <= x + tabW && p.y >= 40 && p.y <= 40 + tabH) G.albumMap = mm.id;
+      if (s.x >= x && s.x <= x + tabW && s.y >= 40 && s.y <= 40 + tabH) G.albumMap = mm.id;
     });
-    if (p.x > CFG.BASE_W - 110 && p.y > 540) G.mode = 'title';
+    if (s.x > CFG.BASE_W - 110 && s.y > 540) G.mode = 'title';
     return;
   }
   if (G.mode === 'title' || G.mode === 'over') {
     // the over screen only becomes interactive shortly after it appears,
     // so a panic click at the end of a run doesn't restart instantly
     if (G.mode === 'over' && G.overT <= 0.4) return;
-    if (p.x > CFG.BASE_W - 90 && p.y < 90) { Sound.toggle(); return; }
+    if (s.x > CFG.BASE_W - 90 && s.y < 90) { Sound.toggle(); return; }
     for (const r of G.titleRects) {
-      if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) {
+      if (s.x >= r.x && s.x <= r.x + r.w && s.y >= r.y && s.y <= r.y + r.h) {
         if (r.act === 'map') { G.mapId = r.id; store.set('netdrop_map', r.id); }
         if (r.act === 'shop') { openShop(G.mode === 'over' ? 'over' : 'title'); return; }
         if (r.act === 'album') { G.mode = 'album'; G.albumMap = G.mapId; return; }
@@ -2122,19 +2156,19 @@ function handleTap(p) {
   }
   if (G.mode === 'shop') {
     for (const r of G.shopRects) {
-      if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) {
+      if (s.x >= r.x && s.x <= r.x + r.w && s.y >= r.y && s.y <= r.y + r.h) {
         if (wallet.buy(r.id)) Sound.buy(); else Sound.deny();
         return;
       }
     }
-    if (p.x < 110 && p.y > 540) { G.mode = G.shopFrom || 'title'; return; }
-    if (p.x > CFG.BASE_W - 110 && p.y > 540) { G.mode = G.shopFrom || 'title'; return; }
+    if (s.x < 110 && s.y > 540) { G.mode = G.shopFrom || 'title'; return; }
+    if (s.x > CFG.BASE_W - 110 && s.y > 540) { G.mode = G.shopFrom || 'title'; return; }
     return;
   }
   if (G.mode === 'play') {
     // quit button: end the run immediately (goes through the normal over flow)
-    if (p.x >= QUIT_RECT.x && p.x <= QUIT_RECT.x + QUIT_RECT.w &&
-        p.y >= QUIT_RECT.y && p.y <= QUIT_RECT.y + QUIT_RECT.h) {
+    if (s.x >= QUIT_RECT.x && s.x <= QUIT_RECT.x + QUIT_RECT.w &&
+        s.y >= QUIT_RECT.y && s.y <= QUIT_RECT.y + QUIT_RECT.h) {
       G.energy = 0;
       endGame();
       return;

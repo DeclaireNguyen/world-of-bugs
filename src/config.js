@@ -33,8 +33,10 @@ window.CFG = {
 
   // difficulty
   WAVE_SECONDS: 20,
-  SPAWN_BASE: 1.8, SPAWN_MIN: 0.30,
-  SPAWN_CAP_EXP: 0.5,                // spawn interval = SPAWN_BASE x (BUG_CAP_BASE / cap)^EXP
+  SPAWN_BASE: 2.4, SPAWN_MIN: 0.50,
+  SPAWN_CAP_EXP: 0.45,               // cap limit = SPAWN_BASE x (BUG_CAP_BASE / cap)^EXP
+  SPAWN_MIN_START: 2.50,             // time limit starts strict and eases down over the run
+  SPAWN_MIN_RAMP: 0.012,             // time limit -= this much per second elapsed
   SPEED_RAMP: 0.035, SPEED_MAX: 1.9, SCORE_SPEED: 0.0004,
   BUG_CAP_BASE: 2, BUG_CAP_MAX: 24,
   BUG_CAP_STEP: 1,                  // cap steps get more expensive: +1 catch (total 1), +2 (total 3), +3 (total 6) ...
@@ -81,7 +83,7 @@ window.CFG = {
         flower: '#7a6bd8', flowerIn: '#4a3fa0',
       },
       overrides: {
-        SPAWN_MIN: 0.24,
+        SPAWN_MIN: 0.42,
         DRAIN_BASE: 3.4,          // the bar runs out a little sooner
         FIELD_GROWTH: 0.0023,
         BUG_CAP_STEP: 1.2,
