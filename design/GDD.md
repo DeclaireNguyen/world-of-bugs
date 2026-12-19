@@ -51,7 +51,7 @@ Chọn map ở màn hình title (lưu vào `netdrop_map`). Mỗi map đổi bả
 | Map | Tông màu | Ghi chú |
 |---|---|---|
 | `meadow` | xanh cỏ sáng trên nền nâu rêu | map gốc. `roster` đổi cast: beetle → **stick bug**. |
-| `night` | xanh đêm tối (`#0d0b1a`), sân xanh thẫm, hoa tím | khó hơn: `SPAWN_MIN` 0.42, `DRAIN_SECONDS` 8, `FIELD_GROWTH` 0.0023, `BUG_CAP_STEP` 1.2. `roster`: fly → **cricket**, bee → **ghostmoth**, grasshopper → **spider**. `bugVariants` chỉ đổi màu moth/butterfly và base speed của beetle. |
+| `night` | xanh đêm tối (`#0d0b1a`), sân xanh thẫm, hoa tím | khó hơn: `SPAWN_MIN` 0.42, `DRAIN_BASE` 4.42, `FIELD_GROWTH` 0.0023, `BUG_CAP_STEP` 1.2. `roster`: fly → **cricket**, bee → **ghostmoth**, grasshopper → **spider**. `bugVariants` chỉ đổi màu moth/butterfly và base speed của beetle. |
 
 Override map được ghi đè trực tiếp lên `CFG` lúc `applyMap`, khôi phục từ bảng `BASE` trong `game.js` khi đổi map.
 Variant bọ không đụng vào `CFG.BUGS`: mỗi con bọ mang bản `stats`/`vc` (màu) riêng lúc spawn.
@@ -134,7 +134,8 @@ Chỉ có con số hiển thị ở HUD và highscore là số bọ.
 |---|---|
 | Bắt đầu | `ENERGY_START` = 80 (0.8 thanh), bị kẹp theo trần hiện tại |
 | Trần lúc đầu | `ENERGY_MAX_START` = 99, mỗi giây +0.3 tới `ENERGY_MAX` = 200 (2 thanh) |
-| Hao cơ bản | `DRAIN_SECONDS` = 10: thanh đầy luôn cạn sau đúng 10 giây, bất kể trần hiện tại (map tối 8 giây) |
+| Hao cơ bản | `DRAIN_BASE` = 3.25 / giây |
+| Gia tốc hao | `DRAIN_RAMP` = 0.021 / giây cho mỗi giây sống |
 | Hồi khi bắt bọ thường | **đúng bằng tổng điểm bọ × multi multiplier** (moth/butterfly 4, fly 6, bee 8, beetle 12, grasshopper/spider 20...) |
 | Hồi khi bắt bọ tiền / bọ buff | 10% trần thanh hiện tại (`ENERGY_PICKUP_FRAC`) |
 | Phạt khi thả trượt (không bắt được con nào) | `MISS_PENALTY_FRAC` = 0.10 → mất 10% trần thanh hiện tại |
@@ -275,9 +276,9 @@ Cap chỉ tăng **từng bước một** theo số bọ đã bắt, nên mỗi l
 | `WAVE_SECONDS` | 20 s | Mỗi wave dài 20 giây (có âm chuông) |
 | `SPAWN_BASE` | 2.4 s | Khoảng cách spawn khi cap = 2 (giới hạn theo cap) |
 | `SPAWN_CAP_EXP` | 0.45 | Số mũ: spawn tỉ lệ thuận với cap nhưng dưới tuyến tính |
-| `SPAWN_MIN` | 0.40 s | Sàn của cả hai giới hạn |
+| `SPAWN_MIN` | 0.50 s | Sàn của cả hai giới hạn |
 | `SPAWN_MIN_START` | 2.50 s | Giới hạn thời gian lúc bắt đầu (rất chặt) |
-| `SPAWN_MIN_RAMP` | 0.021 | Giới hạn thời gian giảm dần mỗi giây sống |
+| `SPAWN_MIN_RAMP` | 0.012 | Giới hạn thời gian giảm dần mỗi giây sống |
 | `BUG_CAP_BASE` | 2 | Cap khởi điểm |
 | `BUG_CAP_STEP` | 1 | Mỗi bậc cap đắt dần: +1 con (tổng 1) → +2 (tổng 3) → +3 (tổng 6)… cap 2 → 3 → 4 → 5; map tối 1.2 |
 | `BUG_CAP_MAX` | 24 | Trần |
@@ -289,7 +290,7 @@ Cap chỉ tăng **từng bước một** theo số bọ đã bắt, nên mỗi l
 ```
 target        = 2 + 0.5 × (wave − 1)                // chỉ dùng cho hiển thị
 spawnInterval = max( timeLimit, capLimit )
-timeLimit     = max(0.40, 2.50 − 0.021 × giây_đã_sống)
+timeLimit     = max(0.50, 2.50 − 0.012 × giây_đã_sống)
 capLimit      = 2.4 × (2 / cap) ^ 0.45
 cap           = 2 + số_bậc_lớn_nhất_sao_cho step × n(n+1)/2 ≤ tổng_bọ_đã_bắt   // mỗi bậc +1 con
 speedMult     = min(1.9, 1 + 0.035 × (wave−1) + 0.0004 × score)
@@ -301,7 +302,7 @@ nên tốc độ nới cap ổn định. Wave chỉ còn là đồng hồ: nó �
 
 **Hai giới hạn spawn là AND, không phải OR** — khoảng cách spawn lấy cái **chậm hơn** của hai cái:
 - *Giới hạn theo cap*: cap càng lớn thì bọ càng được lấp nhanh, nhưng dưới tuyến tính (số mũ 0.45).
-- *Giới hạn theo thời gian*: bắt đầu ở 2.50 s, giảm 0.021 mỗi giây, chạm đáy 0.40 s sau ~100 s.
+- *Giới hạn theo thời gian*: bắt đầu ở 2.50 s, giảm 0.012 mỗi giây, chạm đáy 0.50 s sau ~167 s.
 
 Vì cap tăng rất nhanh, giới hạn thời gian chính là thứ giữ đầu game thưa thớt: ở 0 s, dù cap đã cao thì spawn vẫn cách 2.50 s.
 Ví dụ: t=0 s, cap 24 → 2.50 s; t=60 s → 1.78 s; t=120 s, cap 24 → 1.06 s; t=180 s → 0.78 s.
