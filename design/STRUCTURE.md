@@ -30,7 +30,7 @@ Không có build step, không dependency, không asset. Mở `index.html` là ch
 | Tốc độ/kích thước/điểm của bọ, cap, spawn | `src/config.js` → `BUGS`, các hằng `SPAWN_*`, `BUG_CAP_*` |
 | Độ trễ rơi lưới, cỡ lưới tối thiểu/tối đa | `src/config.js` → `DELAY_*`, `RECT_*` |
 | Nhân combo/multi | `src/config.js` → `COMBO_*`, `MULTI_*` |
-| Thanh sinh mệnh | `src/config.js` → `ENERGY_*`, `DRAIN_*`, `GAIN_*`, `MISS_PENALTY` |
+| Thanh sinh mệnh | `src/config.js` → `ENERGY_*`, `DRAIN_*`, `ENERGY_PICKUP_FRAC`, `MISS_PENALTY` |
 | Nở sân, zoom camera | `src/config.js` → `FIELD_GROWTH`, `FIELD_MAX_SCALE`, `FIELD_VIEW_MAX` |
 | Buff (thời lượng, giá, hiệu ứng) | `src/config.js` → các hằng `BUFF_*`, mảng `BUFFS` trong `game.js` |
 | Tiền, shop, huy chương | `src/config.js` → `COIN_*`, `COMBO_MONEY`, `SURVIVAL_MONEY_PER_SEC`, `MEDALS` |

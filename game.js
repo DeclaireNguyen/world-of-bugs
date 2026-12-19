@@ -297,10 +297,6 @@ function spawnBug(key, x, y) {
     case 'evader':
       b.evT = rand(0.1, 0.4);
       break;
-    case 'skitter':
-      // stick bug: stands dead still (camouflaged), then darts a short burst
-      b.skT = rand(0.8, 1.6); b.skFrozen = true;
-      break;
     case 'hopper':
       // cricket: a hop, then a clear pause
       b.hopState = 'rest'; b.hopT = rand(0.2, 0.6);
@@ -449,21 +445,6 @@ function updateBug(b, dt) {
       if (b.x > F.r - m) { b.x = F.r - m; b.heading = Math.PI - b.heading; }
       if (b.y < F.t + m) { b.y = F.t + m; b.heading = -b.heading; }
       if (b.y > F.b - m) { b.y = F.b - m; b.heading = -b.heading; }
-      break;
-    }
-    case 'skitter': {
-      // stick bug: frozen in place (hard to spot against the field), then a quick dart
-      b.skT -= dt;
-      if (b.skT <= 0) {
-        b.skFrozen = !b.skFrozen;
-        b.skT = b.skFrozen ? rand(1.0, 1.8) : rand(0.25, 0.45);
-        if (!b.skFrozen) b.heading = Math.atan2(CFG.FIELD_CY - b.y, CFG.FIELD_CX - b.x) + rand(-0.6, 0.6);
-      }
-      if (!b.skFrozen) {
-        b.x += Math.cos(b.heading) * t.speed * 7 * sm * dt;
-        b.y += Math.sin(b.heading) * t.speed * 7 * sm * dt;
-        keepInside(b, dt);
-      }
       break;
     }
     case 'hopper': {
@@ -645,15 +626,15 @@ function judge(n) {
       if (b.type === 'coin') {
         coinCaught = true;
         G.runMoney += b.value;
-        addEnergy(CFG.GAIN_COIN);
+        addEnergy(G.energyMax * CFG.ENERGY_PICKUP_FRAC);
         burst(b.x, b.y, C.coin, 14);
         popText(b.x, b.y - 18, '+' + b.value, C.coin);
         Sound.coin();
       } else if (b.buff) {
         buffCaught = b.buff;
         applyBuff(b.buff);
-        addEnergy(CFG.GAIN_BUFF);
-        popText(b.x, b.y - 18, '+' + Math.round(CFG.GAIN_BUFF * 100), BUFFS.find(x => x.id === b.buff).color);
+        addEnergy(G.energyMax * CFG.ENERGY_PICKUP_FRAC);
+        popText(b.x, b.y - 18, '+' + Math.round(CFG.ENERGY_PICKUP_FRAC * 100), BUFFS.find(x => x.id === b.buff).color);
       } else {
         sum += b.pts;
         hits.push({ x: b.x, y: b.y, pts: b.pts, shiny: b.shiny });
@@ -674,13 +655,12 @@ function judge(n) {
     const combo = comboMult();
     const multi = multiMult(caught);
     G.score += caught;   // score = number of bugs caught
-    // each caught bug shows its energy value AFTER the combo multiplier
+    // energy refills on catches: exactly the bugs' total points x the combo multiplier
+    const gain = sum * combo;
     for (const h of hits) {
-      const gain = (CFG.GAIN_PER_POINT * h.pts) * combo;
-      popText(h.x, h.y - 18, '+' + Math.round(gain * 100), C.great);
+      popText(h.x, h.y - 18, '+' + Math.round(h.pts * combo), C.great);
     }
-    // energy refills on catches
-    addEnergy(CFG.GAIN_BASE + CFG.GAIN_PER_POINT * Math.max(sum, 5));
+    addEnergy(gain);
     if (shinyCaught) {
       // shiny bug: the whole bar refills at once
       addEnergy(G.energyMax);
@@ -837,7 +817,7 @@ function updateEnergyLag(dt) {
     G.energyGhostT -= dt;              // hold at the old value
   } else {
     G.energyLag += (G.energy - G.energyLag) * Math.min(1, dt * 12);
-    if (Math.abs(G.energyLag - G.energy) < 0.004) {
+    if (Math.abs(G.energyLag - G.energy) < 0.4) {
       G.energyLag = G.energy;
       G.energyGhostActive = false;
     }
@@ -857,7 +837,7 @@ function updateEnergy(dt) {
     endGame();
     return;
   }
-  if (G.energy < 0.25) {
+  if (G.energy < 25) {
     G.dangerT += dt;
     if (G.dangerT > 1.0) { G.dangerT = 0; Sound.warn(); }
   } else {
@@ -1193,59 +1173,31 @@ function drawBug(b) {
       ctx.beginPath(); ctx.moveTo(b.r * 1.05, b.r * 0.15); ctx.lineTo(b.r * 1.6, b.r * 0.5); ctx.stroke();
       break;
     case 'stick': {
-      // camouflage twig: very long and thin, in meadow tones so it melts into the field
-      const len = b.r * 2.6;                       // long, snaking body
-      const sway = b.skFrozen ? 0 : Math.sin(G.t * 12 + b.phase) * 0.06;
+      // a bug made of a few plain sticks, in the field's own colour, so it nearly vanishes
+      const fc = (G.map && G.map.colors && G.map.colors.field) || '#a9c964';
+      const len = b.r * 4.4;
       ctx.save();
-      ctx.rotate(sway);
-
-      // faint ground shadow under the whole body
-      ctx.fillStyle = 'rgba(0,0,0,0.08)';
-      ctx.beginPath(); ctx.ellipse(0, 3, len * 0.95, b.r * 0.16, 0, 0, TAU); ctx.fill();
-
-      // six long legs, swept back like a real stick insect
-      ctx.strokeStyle = '#6f7d3f'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      ctx.rotate(Math.sin(G.t * 2 + b.phase) * 0.04);
+      ctx.strokeStyle = fc;
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = 0.9;
+      // legs
+      ctx.lineWidth = 3;
       for (const side of [-1, 1]) {
-        for (const off of [-0.7, 0, 0.7]) {
+        for (const off of [-0.55, 0, 0.55]) {
           ctx.beginPath();
-          ctx.moveTo(off * b.r * 0.8, side * b.r * 0.14);
-          ctx.lineTo(off * b.r * 0.5 - b.r * 0.5, side * b.r * 0.85);
-          ctx.lineTo(off * b.r * 0.2 - b.r * 1.1, side * b.r * 1.05);
+          ctx.moveTo(off * b.r, side * b.r * 0.1);
+          ctx.lineTo(off * b.r - b.r * 0.5, side * b.r * 1.15);
           ctx.stroke();
         }
       }
-
-      // segmented body: a chain of tapering olive ellipses
-      const segs = [
-        { x: -len * 0.34, rx: b.r * 1.15, ry: b.r * 0.19, c: '#8c9c55' },
-        { x: -len * 0.06, rx: b.r * 1.05, ry: b.r * 0.22, c: '#a3b062' },
-        { x: len * 0.24, rx: b.r * 0.80, ry: b.r * 0.20, c: '#94a256' },
-      ];
-      for (const s of segs) {
-        ctx.fillStyle = s.c;
-        ctx.beginPath(); ctx.ellipse(s.x, 0, s.rx, s.ry, 0, 0, TAU); ctx.fill();
-      }
-      // a lighter highlight along the back so it reads as a rounded twig
-      ctx.fillStyle = 'rgba(214,226,160,0.55)';
-      ctx.beginPath(); ctx.ellipse(-len * 0.05, -b.r * 0.07, b.r * 1.1, b.r * 0.06, 0, 0, TAU); ctx.fill();
-
-      // head + long antennae at the front
-      ctx.fillStyle = '#7c8b48';
-      ctx.beginPath(); ctx.ellipse(len * 0.46, 0, b.r * 0.30, b.r * 0.24, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#3d4526';
-      ctx.beginPath(); ctx.arc(len * 0.52, -b.r * 0.10, b.r * 0.08, 0, TAU); ctx.fill();
-      ctx.beginPath(); ctx.arc(len * 0.52, b.r * 0.10, b.r * 0.08, 0, TAU); ctx.fill();
-      ctx.strokeStyle = '#6f7d3f'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(len * 0.52, -b.r * 0.1); ctx.lineTo(len * 0.72, -b.r * 0.55); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(len * 0.52, b.r * 0.1); ctx.lineTo(len * 0.72, b.r * 0.55); ctx.stroke();
-
-      if (!b.skFrozen) {
-        // a long motion blur trail while it darts
-        ctx.globalAlpha = 0.28;
-        ctx.fillStyle = '#a3b062';
-        ctx.beginPath(); ctx.ellipse(-len * 0.75, 0, b.r * 1.2, b.r * 0.10, 0, 0, TAU); ctx.fill();
-        ctx.globalAlpha = 1;
-      }
+      // body + head
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(-len * 0.5, 0); ctx.lineTo(len * 0.42, 0); ctx.stroke();
+      // antennae
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(len * 0.42, 0); ctx.lineTo(len * 0.6, -b.r * 0.55); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(len * 0.42, 0); ctx.lineTo(len * 0.6, b.r * 0.55); ctx.stroke();
       ctx.restore();
       break;
     }
@@ -1551,7 +1503,7 @@ const QUIT_RECT = { x: 22, y: 22, w: 46, h: 30 };
 function drawHUD() {
   // energy bar: at the very top, thin and long, tinted by the buff that affects it
   const bw = 560, bh = 18, bx = (CFG.BASE_W - bw) / 2, by = 14;
-  const eMax = Math.max(0.05, G.energyMax || 1);
+  const eMax = Math.max(5, G.energyMax || 100);
   const e = clamp(G.energy / eMax, 0, 1);
   const lag = clamp(G.energyLag / eMax, 0, 1);
   ctx.fillStyle = 'rgba(255,255,255,0.16)';
@@ -1581,7 +1533,7 @@ function drawHUD() {
     ctx.textAlign = 'left';
     ctx.fillStyle = C.good;
     ctx.font = '900 18px system-ui, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('+' + Math.round(G.energyDelta * 100), bx + bw + 12, by + bh / 2 - (1 - G.energyDeltaT) * 12);
+    ctx.fillText('+' + Math.round(G.energyDelta), bx + bw + 12, by + bh / 2 - (1 - G.energyDeltaT) * 12);
     ctx.globalAlpha = 1;
   }
 

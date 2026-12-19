@@ -51,7 +51,7 @@ Chọn map ở màn hình title (lưu vào `netdrop_map`). Mỗi map đổi bả
 | Map | Tông màu | Ghi chú |
 |---|---|---|
 | `meadow` | xanh cỏ sáng trên nền nâu rêu | map gốc. `roster` đổi cast: beetle → **stick bug**. |
-| `night` | xanh đêm tối (`#0d0b1a`), sân xanh thẫm, hoa tím | khó hơn: `SPAWN_DECAY` 0.915, `SPAWN_MIN` 0.24, `DRAIN_BASE` 0.034, `FIELD_GROWTH` 0.0023, `BUG_CAP_PER_CATCH` 0.3. `roster`: fly → **cricket**, bee → **ghostmoth**, grasshopper → **spider**. `bugVariants` chỉ đổi màu moth/butterfly và base speed của beetle. |
+| `night` | xanh đêm tối (`#0d0b1a`), sân xanh thẫm, hoa tím | khó hơn: `SPAWN_DECAY` 0.915, `SPAWN_MIN` 0.24, `DRAIN_BASE` 3.4, `FIELD_GROWTH` 0.0023, `BUG_CAP_PER_CATCH` 0.3. `roster`: fly → **cricket**, bee → **ghostmoth**, grasshopper → **spider**. `bugVariants` chỉ đổi màu moth/butterfly và base speed của beetle. |
 
 Override map được ghi đè trực tiếp lên `CFG` lúc `applyMap`, khôi phục từ bảng `BASE` trong `game.js` khi đổi map.
 Variant bọ không đụng vào `CFG.BUGS`: mỗi con bọ mang bản `stats`/`vc` (màu) riêng lúc spawn.
@@ -134,16 +134,18 @@ Chỉ có con số hiển thị ở HUD và highscore là số bọ.
 
 | Thông số | Giá trị |
 |---|---|
-| Bắt đầu | `ENERGY_START` = 0.8, nhưng bị kẹp theo trần hiện tại |
-| Trần lúc đầu | `ENERGY_MAX_START` = 0.99, mỗi giây +0.003 tới `ENERGY_MAX` = 1.0 |
-| Hao cơ bản | `DRAIN_BASE` = 0.025 / giây |
-| Gia tốc hao | `DRAIN_RAMP` = 0.00026 / giây cho mỗi giây sống |
-| Hồi khi bắt bọ thường | `0.02 + 0.0025 × max(tổng điểm thô, 5)` |
-| Hồi khi bắt bọ tiền | `GAIN_COIN` = 0.09 |
-| Hồi khi bắt bọ buff | `GAIN_BUFF` = 0.09 |
+| Bắt đầu | `ENERGY_START` = 80 (0.8 thanh), bị kẹp theo trần hiện tại |
+| Trần lúc đầu | `ENERGY_MAX_START` = 99, mỗi giây +0.3 tới `ENERGY_MAX` = 200 (2 thanh) |
+| Hao cơ bản | `DRAIN_BASE` = 2.5 / giây |
+| Gia tốc hao | `DRAIN_RAMP` = 0.026 / giây cho mỗi giây sống |
+| Hồi khi bắt bọ thường | **đúng bằng tổng điểm bọ × combo multiplier** (moth 8, fly 12, bee 15, beetle 25, grasshopper/spider 40...) |
+| Hồi khi bắt bọ tiền / bọ buff | 10% trần thanh hiện tại (`ENERGY_PICKUP_FRAC`) |
 | Phạt khi thả trượt (không bắt được con nào) | `MISS_PENALTY_FRAC` = 0.10 → mất 10% trần thanh hiện tại |
 
-Độ khó tăng dần đến từ **hai** thứ: trần thanh thấp lúc đầu (0.99) rồi tăng dần, và tốc độ hao tăng dần theo thời gian.
+Đơn vị sinh mệnh là **phần trăm thanh** (×100): 100 = đầy 1 thanh, trần tối đa 200 = 2 thanh.
+Thanh HUD vẫn vẽ theo tỉ lệ `energy / energyMax`, nên trông như cũ.
+
+Độ khó tăng dần đến từ **hai** thứ: trần thanh thấp lúc đầu (99) rồi tăng dần, và tốc độ hao tăng dần theo thời gian.
 Lượng hồi khi bắt bọ là cố định, không giảm theo thời gian.
 
 ```
@@ -188,11 +190,11 @@ Mỗi map có cast riêng (roster đổi vài con). Thứ tự dưới đây the
 1. moth, butterfly (có sẵn)
 2. **fly** (cap ≥ 5)
 3. **bee** (cap ≥ 8)
-4. **stick** (cap ≥ 12) — thay beetle; archetype `skitter`
+4. **stick** (cap ≥ 12) — thay beetle; archetype `drifter`
 
    | Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
    |---|---|---|---|---|---|
-   | stick | dart 182 (lúc lao) | 14 | 25 | `skitter` | đứng yên 1.0–1.8 s (ngụy trang), rồi lao nhanh 0.25–0.45 s, lặp lại |
+   | stick | 26 | 24 | 25 | `drifter` | bay lượn chậm bình thường; thân là vài que cùng màu với sân nên gần như khó thấy |
 5. **grasshopper** (cap ≥ 16) — con cuối, dạng `dasher` nhanh nhất
 
 **Map Night Bog (tối)**
@@ -237,7 +239,7 @@ Tốc độ thực tế = `speed × speedMult`.
   Trước khi rẽ có pha telegraph (giảm tốc, vẫy cánh), nên đường đi đọc được.
 - **tank** (`beetle`): bay thẳng, phản xạ ở tường.
 - **dasher** (`grasshopper`): chu kỳ hover → ngắm → lao. Vạch ngắm hiện trước khi lao.
-- **skitter** (`stick`): đứng yên một lúc (ngụy trang) rồi lao nhanh một quãng ngắn, lặp lại. Lúc đứng yên gần như hòa vào sân, lúc lao có vệt mờ phía sau.
+- **drifter** (`stick`): bay lượn chậm, hướng hơi lắc nhẹ. Thân là vài que cùng màu với sân nên gần như khó thấy.
 - **hopper** (`cricket`): nhảy thẳng một quãng rồi đứng yên một nhịp, lặp lại. Khe bắt là lúc nó đứng yên.
 - **phaser** (`ghostmoth`): hiện rồi tàng hình hoàn toàn theo chu kỳ cố định; chỉ bắt được khi đang hiện. Quỹ đạo trôi mượt, dễ đoán.
 - **swinger** (`spider`): treo trên tơ từ đỉnh sân, tụt xuống đung đưa; chạm đáy thì cắn người chơi mất 5% sinh lực rồi rút lên và thả xuống chỗ khác.

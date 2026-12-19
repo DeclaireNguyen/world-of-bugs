@@ -22,11 +22,12 @@ window.CFG = {
   MEDALS: [15, 30, 50, 80],
 
   // survival: the energy bar - fills on catches, always drains, drains faster over time
-  ENERGY_START: 0.8, ENERGY_MAX: 1,
-  ENERGY_MAX_START: 0.99, ENERGY_MAX_GROWTH: 0.003,  // the bar's ceiling starts low and grows to ENERGY_MAX
-  DRAIN_BASE: 0.025, DRAIN_RAMP: 0.00026,
-  GAIN_BASE: 0.02, GAIN_PER_POINT: 0.0025,
-  GAIN_COIN: 0.09, GAIN_BUFF: 0.09,   // flat energy for catching coin / buff bugs
+  // Energy is measured in hundredths of a bar (x100 scale): 100 = one full bar,
+  // so the bar can hold up to 2.0 bars worth = 200.
+  ENERGY_START: 80, ENERGY_MAX: 200,
+  ENERGY_MAX_START: 99, ENERGY_MAX_GROWTH: 0.3,  // the bar's ceiling starts low and grows to ENERGY_MAX
+  DRAIN_BASE: 2.5, DRAIN_RAMP: 0.026,
+  ENERGY_PICKUP_FRAC: 0.10,           // coin / buff bugs: a flat 10% of the bar
   MISS_PENALTY_FRAC: 0.10,            // energy lost on an empty drop = 10% of the bar's current maximum
 
   // difficulty
@@ -82,7 +83,7 @@ window.CFG = {
       overrides: {
         SPAWN_DECAY: 0.915,        // spawn speeds up a little faster
         SPAWN_MIN: 0.24,
-        DRAIN_BASE: 0.034,        // the bar runs out a little sooner
+        DRAIN_BASE: 3.4,          // the bar runs out a little sooner
         FIELD_GROWTH: 0.0023,
         BUG_CAP_PER_CATCH: 0.3,
       },
@@ -105,7 +106,7 @@ window.CFG = {
     beetle:     { speed: 40, r: 18, pts: 25, archetype: 'tank', bounce: true, armorClosed: 2.0, armorOpen: 5.0, armorWarn: 0.5, closedSlow: 0.45 },
     // meadow-only cast
     grasshopper: { speed: 14, dash: 165, r: 15, pts: 40, archetype: 'dasher', hover: 0.55, dashTime: 0.4, telegraph: 0.24 },
-    stick:      { speed: 26, r: 16, pts: 25, archetype: 'skitter' },
+    stick:      { speed: 26, r: 24, pts: 25, archetype: 'drifter' },
     // night-only cast
     cricket:    { speed: 46, r: 14, pts: 12, archetype: 'hopper', hopTime: 0.28, restTime: 0.55 },
     ghostmoth:  { speed: 58, r: 15, pts: 15, archetype: 'phaser', phaseOn: 1.5, phaseOff: 1.1 },
