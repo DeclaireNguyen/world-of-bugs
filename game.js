@@ -626,7 +626,7 @@ function judge(n) {
       }
       caught++;
       b.dead = true;
-      G.fly.push({ b, t: 0, life: 0.34, x0: b.x, y0: b.y });
+      G.fly.push({ b, t: 0, life: 0.2, x0: b.x, y0: b.y });
       if (b.type !== 'coin') album.add((G.map || CFG.MAPS[0]).id, b.type, b.shiny);
       if (b.type === 'coin') {
         coinCaught = true;
@@ -2061,11 +2061,11 @@ function draw() {
   drawFieldScore();
   for (const n of G.netFade) drawNet(n);
   for (const b of G.bugs) drawBug(b);
-  // caught bugs: pop bigger, lift, then shrink away as if swept into the net bag
+  // caught bugs: swell a little, then fade out quickly
   for (const f of G.fly) {
     const k = f.t / f.life;
-    f.b.x = f.x0; f.b.y = f.y0 - Math.sin(Math.min(1, k * 1.6) * Math.PI / 2) * 26 - k * 10;
-    drawBug(f.b, { scale: 1 + Math.sin(Math.min(1, k * 2.2) * Math.PI) * 0.45 - k * 0.75, alpha: 1 - k * k });
+    f.b.x = f.x0; f.b.y = f.y0;
+    drawBug(f.b, { scale: 1 + Math.sin(Math.min(1, k * 1.4) * Math.PI / 2) * 0.22, alpha: 1 - k * k });
   }
   if (G.net) drawNet(G.net);
   drawFx();

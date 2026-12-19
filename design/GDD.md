@@ -400,7 +400,7 @@ Tiền chỉ được cộng vào ví khi ván kết thúc (cả tiền trong v�
 - **Không chữ**: màn hình dùng icon (đồng tiền, ngôi sao, huy chương, loa).
 - **Feedback**:
   - Hạt bụi bắn ra khi bắt bọ, màu vàng.
-  - Bọ bắt được không biến mất ngay: nảy to ra một chút, nhấc lên rồi thu nhỏ mờ dần như bị hút vào túi lưới (~0.34 s).
+  - Bọ bắt được không biến mất ngay: hơi to ra rồi mờ dần nhanh (~0.2 s).
   - Chữ số nảy lên tại điểm bắt (`+N`).
   - Lưới có bóng đổ đậm dần khi rơi; vòng đếm ngược chạy quanh viền.
   - Rung màn hình nhẹ khi trượt.
