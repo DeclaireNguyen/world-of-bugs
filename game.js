@@ -1162,15 +1162,20 @@ function drawBug(b) {
       ctx.beginPath(); ctx.moveTo(b.r * 1.05, b.r * 0.15); ctx.lineTo(b.r * 1.6, b.r * 0.5); ctx.stroke();
       break;
     case 'stick': {
-      // a bug made of a few plain sticks, in the field's own colour, so it nearly vanishes
+      // a bug made of a few plain sticks, in a shade CLOSE to the field (not identical)
       const fc = (G.map && G.map.colors && G.map.colors.field) || '#a9c964';
+      const shade = (hex, k) => {
+        const n = parseInt(hex.slice(1), 16);
+        const ch = s => Math.max(0, Math.min(255, Math.round(((n >> s) & 255) * k)));
+        return 'rgb(' + ch(16) + ',' + ch(8) + ',' + ch(0) + ')';
+      };
+      const body = shade(fc, 0.86), limbs = shade(fc, 0.74);
       const len = b.r * 4.4;
       ctx.save();
       ctx.rotate(Math.sin(G.t * 2 + b.phase) * 0.04);
-      ctx.strokeStyle = fc;
       ctx.lineCap = 'round';
-      ctx.globalAlpha = 0.9;
       // legs
+      ctx.strokeStyle = limbs;
       ctx.lineWidth = 3;
       for (const side of [-1, 1]) {
         for (const off of [-0.55, 0, 0.55]) {
@@ -1181,6 +1186,7 @@ function drawBug(b) {
         }
       }
       // body + head
+      ctx.strokeStyle = body;
       ctx.lineWidth = 5;
       ctx.beginPath(); ctx.moveTo(-len * 0.5, 0); ctx.lineTo(len * 0.42, 0); ctx.stroke();
       // antennae
