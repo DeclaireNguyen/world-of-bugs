@@ -1832,7 +1832,7 @@ function drawAlbum() {
   });
 
   // grid of every known bug on this map
-  const keys = Object.keys(CFG.BUGS).filter(k => k !== 'coin');
+  const keys = Object.keys(CFG.BUGS).filter(k => k !== 'coin' && !CFG.BUGS[k].buff);
   const cols = 6, cw = 132, ch = 118;
   const gridW = cols * cw;
   const gx0 = (CFG.BASE_W - gridW) / 2 + cw / 2;
@@ -2111,7 +2111,7 @@ function draw() {
       scale = 1.4;                           // hold: no more shrinking
     }
     f.b.x = f.x0; f.b.y = f.y0;
-    drawBug(f.b, { scale, alpha: clamp(1 - Math.max(0, k - 0.5) / 0.5, 0, 1) });
+    drawBug(f.b, { scale, alpha: clamp(1 - Math.max(0, k - 0.5) / 0.25, 0, 1) });
   }
   if (G.net) drawNet(G.net);
   drawFx();
