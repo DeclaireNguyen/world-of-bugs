@@ -56,6 +56,17 @@ function fitField(scale) {
   F.l = CFG.FIELD_CX - hw; F.r = CFG.FIELD_CX + hw;
   F.t = CFG.FIELD_CY - hh; F.b = CFG.FIELD_CY + hh;
 }
+// Camera zoom that keeps the field pinned to its on-screen size for a given field scale.
+// Shared by the menu preview and the first frame of a run so entering the game never pops.
+function camTargetFor(fieldScale) {
+  const maxW = CFG.BASE_W * CFG.FIELD_VIEW_MAX, maxH = CFG.BASE_H * CFG.FIELD_VIEW_MAX;
+  const pinW = 2 * CFG.FIELD_HW * CFG.FIELD_START_SCALE, pinH = 2 * CFG.FIELD_HH * CFG.FIELD_START_SCALE;
+  return Math.min(1.12,
+    maxW / (2 * CFG.FIELD_HW * fieldScale),
+    maxH / (2 * CFG.FIELD_HH * fieldScale),
+    pinW / (2 * CFG.FIELD_HW * fieldScale),
+    pinH / (2 * CFG.FIELD_HH * fieldScale));
+}
 const inField = p => p.x >= F.l && p.x <= F.r && p.y >= F.t && p.y <= F.b;
 
 /* ==================== map / difficulty ==================== */
@@ -864,7 +875,7 @@ function startGame() {
   G.net = null; G.cooldownT = 0;
   G.netFade = [];
   G.fieldScale = 1.0; fitField(G.fieldScale);
-  G.camZoom = 1;
+  G.camZoom = camTargetFor(G.fieldScale);
   G.elapsed = 0;
   G.energyMax = CFG.ENERGY_MAX_START;
   G.energy = Math.min(CFG.ENERGY_START, G.energyMax);
@@ -935,8 +946,9 @@ function update(dt) {
     return;
   }
   if (G.mode === 'title' || G.mode === 'shop' || G.mode === 'album') {
-    fitField(0.8);
-    G.camZoom = 1;
+    // preview matches the first frame of a run, so starting never pops the field
+    fitField(1.0);
+    G.camZoom = camTargetFor(1.0);
     if (G.bugs.length < 7) spawnBug('butterfly', rand(F.l + 80, F.r - 80), rand(F.t + 80, F.b - 80));
     for (const b of G.bugs) updateBug(b, dt);
     G.bugs = G.bugs.filter(b => !b.dead);
@@ -949,13 +961,7 @@ function update(dt) {
   fitField(G.fieldScale);
   // Camera: the field's on-screen size is pinned, so growing the field zooms the camera out
   // instead of making the meadow fill more of the frame. FIELD_VIEW_MAX is only a hard cap.
-  const maxW = CFG.BASE_W * CFG.FIELD_VIEW_MAX, maxH = CFG.BASE_H * CFG.FIELD_VIEW_MAX;
-  const pinW = 2 * CFG.FIELD_HW * CFG.FIELD_START_SCALE, pinH = 2 * CFG.FIELD_HH * CFG.FIELD_START_SCALE;
-  const targetZoom = Math.min(1.12,
-    maxW / (2 * CFG.FIELD_HW * G.fieldScale),
-    maxH / (2 * CFG.FIELD_HH * G.fieldScale),
-    pinW / (2 * CFG.FIELD_HW * G.fieldScale),
-    pinH / (2 * CFG.FIELD_HH * G.fieldScale));
+  const targetZoom = camTargetFor(G.fieldScale);
   G.camZoom += (targetZoom - G.camZoom) * Math.min(1, dt * 3);
   if (Math.abs(targetZoom - G.camZoom) < 0.0005) G.camZoom = targetZoom;
 
@@ -2218,7 +2224,7 @@ window.addEventListener('keyup', e => {
 
 /* ==================== loop ==================== */
 applyMap(mapById(G.mapId));
-fitField(0.8);
+fitField(1.0);
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);

@@ -143,7 +143,7 @@ Chỉ có con số hiển thị ở HUD và highscore là số bọ.
 | Hồi khi bắt bọ buff | `GAIN_BUFF` = 0.09 |
 | Phạt khi thả trượt (không bắt được con nào) | `MISS_PENALTY_FRAC` = 0.10 → mất 10% trần thanh hiện tại |
 
-Độ khó tăng dần đến từ **hai** thứ: trần thanh thấp lúc đầu (0.55) rồi tăng dần, và tốc độ hao tăng dần theo thời gian.
+Độ khó tăng dần đến từ **hai** thứ: trần thanh thấp lúc đầu (0.99) rồi tăng dần, và tốc độ hao tăng dần theo thời gian.
 Lượng hồi khi bắt bọ là cố định, không giảm theo thời gian.
 
 ```
