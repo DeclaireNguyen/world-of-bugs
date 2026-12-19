@@ -27,16 +27,17 @@ window.CFG = {
   // so the bar can hold up to 2.0 bars worth = 200.
   ENERGY_START: 80, ENERGY_MAX: 200,
   ENERGY_MAX_START: 99, ENERGY_MAX_GROWTH: 0.3,  // the bar's ceiling starts low and grows to ENERGY_MAX
-  DRAIN_BASE: 2.5, DRAIN_RAMP: 0.026,
+  // the bar always empties in the same time, whatever its current ceiling: drain = full bar / DRAIN_SECONDS
+  DRAIN_SECONDS: 10,
   ENERGY_PICKUP_FRAC: 0.10,           // coin / buff bugs: a flat 10% of the bar
   MISS_PENALTY_FRAC: 0.10,            // energy lost on an empty drop = 10% of the bar's current maximum
 
   // difficulty
   WAVE_SECONDS: 20,
-  SPAWN_BASE: 2.4, SPAWN_MIN: 0.50,
+  SPAWN_BASE: 2.4, SPAWN_MIN: 0.40,
   SPAWN_CAP_EXP: 0.45,               // cap limit = SPAWN_BASE x (BUG_CAP_BASE / cap)^EXP
   SPAWN_MIN_START: 2.50,             // time limit starts strict and eases down over the run
-  SPAWN_MIN_RAMP: 0.012,             // time limit -= this much per second elapsed
+  SPAWN_MIN_RAMP: 0.021,             // time limit -= this much per second elapsed (hits the floor at ~100 s)
   SPEED_RAMP: 0.035, SPEED_MAX: 1.9, SCORE_SPEED: 0.0004,
   BUG_CAP_BASE: 2, BUG_CAP_MAX: 24,
   BUG_CAP_STEP: 1,                  // cap steps get more expensive: +1 catch (total 1), +2 (total 3), +3 (total 6) ...
@@ -84,7 +85,7 @@ window.CFG = {
       },
       overrides: {
         SPAWN_MIN: 0.42,
-        DRAIN_BASE: 3.4,          // the bar runs out a little sooner
+        DRAIN_SECONDS: 8,        // the bar runs out a little sooner
         FIELD_GROWTH: 0.0023,
         BUG_CAP_STEP: 1.2,
       },

@@ -73,7 +73,7 @@ const inField = p => p.x >= F.l && p.x <= F.r && p.y >= F.t && p.y <= F.b;
 // The base tuning lives in CFG; the active map can override some of it.
 // applyMap() writes the overrides straight into CFG and restores BASE when switching back.
 const BASE = {
-  SPAWN_BASE: CFG.SPAWN_BASE, SPAWN_MIN: CFG.SPAWN_MIN, DRAIN_BASE: CFG.DRAIN_BASE,
+  SPAWN_BASE: CFG.SPAWN_BASE, SPAWN_MIN: CFG.SPAWN_MIN, DRAIN_SECONDS: CFG.DRAIN_SECONDS,
   FIELD_GROWTH: CFG.FIELD_GROWTH, BUG_CAP_STEP: CFG.BUG_CAP_STEP,
 };
 
@@ -834,7 +834,7 @@ function updateEnergy(dt) {
   G.energyMax = Math.min(CFG.ENERGY_MAX, CFG.ENERGY_MAX_START + CFG.ENERGY_MAX_GROWTH * G.elapsed);
   if (G.energy > G.energyMax) G.energy = G.energyMax;
   const calm = G.buffs.calm > 0;           // calm buff: only 20% of the normal drain
-  const drain = (CFG.DRAIN_BASE + CFG.DRAIN_RAMP * G.elapsed) * (calm ? CFG.BUFF_CALM_DRAIN : 1);
+  const drain = (G.energyMax / CFG.DRAIN_SECONDS) * (calm ? CFG.BUFF_CALM_DRAIN : 1);
   G.energy -= drain * dt;
   if (G.energy <= 0) {
     G.energy = 0;
