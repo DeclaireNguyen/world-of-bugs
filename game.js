@@ -192,11 +192,10 @@ const G = {
   t: 0,
   score: 0, shown: 0,
   best: wallet.best,
-  fieldScale: 0.72,
+  fieldScale: CFG.FIELD_START,
   bugs: [], parts: [], pops: [],
   net: null, cooldownT: 0,
   netFade: [],
-  fieldScale: 0.72,
   camZoom: 1,
   elapsed: 0,
   energy: CFG.ENERGY_START,
@@ -2097,7 +2096,9 @@ function draw() {
   drawFieldScore();
   for (const n of G.netFade) drawNet(n);
   for (const b of G.bugs) drawBug(b);
-  // caught bugs: a quick bouncy swell, a tiny settle, then it just vanishes
+  if (G.net) drawNet(G.net);
+  // caught bugs: a quick bouncy swell, a tiny settle, then it just vanishes.
+  // Drawn after the net so the swell is never hidden under it.
   for (const f of G.fly) {
     const k = f.t / f.life;
     let scale;
@@ -2113,7 +2114,6 @@ function draw() {
     f.b.x = f.x0; f.b.y = f.y0;
     drawBug(f.b, { scale });
   }
-  if (G.net) drawNet(G.net);
   drawFx();
 
   for (const p of G.parts) {
