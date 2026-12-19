@@ -863,7 +863,7 @@ function startGame() {
   G.bugs = []; G.parts = []; G.pops = [];
   G.net = null; G.cooldownT = 0;
   G.netFade = [];
-  G.fieldScale = 0.92; fitField(G.fieldScale);
+  G.fieldScale = 1.0; fitField(G.fieldScale);
   G.camZoom = 1;
   G.elapsed = 0;
   G.energyMax = CFG.ENERGY_MAX_START;
@@ -945,13 +945,13 @@ function update(dt) {
 
   /* play */
   G.elapsed += dt;
-  G.fieldScale = Math.min(CFG.FIELD_MAX_SCALE, 0.92 + G.elapsed * CFG.FIELD_GROWTH);
+  G.fieldScale = Math.min(CFG.FIELD_MAX_SCALE, 1.0 + G.elapsed * CFG.FIELD_GROWTH);
   fitField(G.fieldScale);
   // Camera: the field's on-screen size is pinned, so growing the field zooms the camera out
   // instead of making the meadow fill more of the frame. FIELD_VIEW_MAX is only a hard cap.
   const maxW = CFG.BASE_W * CFG.FIELD_VIEW_MAX, maxH = CFG.BASE_H * CFG.FIELD_VIEW_MAX;
   const pinW = 2 * CFG.FIELD_HW * CFG.FIELD_START_SCALE, pinH = 2 * CFG.FIELD_HH * CFG.FIELD_START_SCALE;
-  const targetZoom = Math.min(1,
+  const targetZoom = Math.min(1.12,
     maxW / (2 * CFG.FIELD_HW * G.fieldScale),
     maxH / (2 * CFG.FIELD_HH * G.fieldScale),
     pinW / (2 * CFG.FIELD_HW * G.fieldScale),
@@ -1512,7 +1512,7 @@ const QUIT_RECT = { x: 22, y: 22, w: 46, h: 30 };
 
 function drawHUD() {
   // energy bar: at the very top, thin and long, tinted by the buff that affects it
-  const bw = 560, bh = 12, bx = (CFG.BASE_W - bw) / 2, by = 14;
+  const bw = 560, bh = 18, bx = (CFG.BASE_W - bw) / 2, by = 14;
   const eMax = Math.max(0.05, G.energyMax || 1);
   const e = clamp(G.energy / eMax, 0, 1);
   const lag = clamp(G.energyLag / eMax, 0, 1);
@@ -1581,7 +1581,7 @@ function drawHUD() {
 function drawFieldScore() {
   if (G.mode !== 'play') return;
   ctx.save();
-  ctx.globalAlpha = 0.22;
+  ctx.globalAlpha = 0.45;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = C.white;

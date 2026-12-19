@@ -6,8 +6,8 @@ window.CFG = {
   FIELD_CX: 500, FIELD_CY: 308, FIELD_HW: 448, FIELD_HH: 252,
   FIELD_GROWTH: 0.0020,     // field scale per second survived
   FIELD_MAX_SCALE: 2.0,
-  FIELD_VIEW_MAX: 0.92,     // hard cap: the field never fills more than this share of the frame
-  FIELD_START_SCALE: 0.92,  // field scale at the start of a run - the camera pins the field to this on-screen size
+  FIELD_VIEW_MAX: 0.95,     // hard cap: the field never fills more than this share of the frame
+  FIELD_START_SCALE: 1.06,  // field scale pinned on screen at the start of a run
 
   // net: rectangle dragged from corner A to the opposite corner B
   RECT_MIN: 40, RECT_MAX: 150,
