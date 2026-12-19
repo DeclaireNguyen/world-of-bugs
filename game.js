@@ -192,10 +192,11 @@ const G = {
   t: 0,
   score: 0, shown: 0,
   best: wallet.best,
-  fieldScale: CFG.FIELD_START,
+  fieldScale: 0.72,
   bugs: [], parts: [], pops: [],
   net: null, cooldownT: 0,
   netFade: [],
+  fieldScale: 0.72,
   camZoom: 1,
   elapsed: 0,
   energy: CFG.ENERGY_START,
@@ -210,7 +211,7 @@ const G = {
   coinT: 7, buffT: 12,
   buffs: {},                 // active buffs: id -> time left
   runMoney: 0,
-  landFx: null, nearFx: null, fly: [],
+  landFx: null, nearFx: null,
   shakeT: 0, shakeAmp: 0,
   freeze: 0,
   overT: 0, overShown: 0,
@@ -625,7 +626,6 @@ function judge(n) {
       }
       caught++;
       b.dead = true;
-      G.fly.push({ b, t: 0, life: 0.3, x0: b.x, y0: b.y });
       if (b.type !== 'coin') album.add((G.map || CFG.MAPS[0]).id, b.type, b.shiny);
       if (b.type === 'coin') {
         coinCaught = true;
@@ -854,7 +854,7 @@ function startGame() {
   G.mode = 'play';
   applyMap(mapById(G.mapId));
   G.score = 0; G.shown = 0;
-  G.bugs = []; G.parts = []; G.pops = []; G.fly = [];
+  G.bugs = []; G.parts = []; G.pops = [];
   G.net = null; G.cooldownT = 0;
   G.netFade = [];
   G.fieldScale = CFG.FIELD_START; fitField(G.fieldScale);
@@ -916,8 +916,6 @@ function update(dt) {
   G.parts = G.parts.filter(p => p.t < p.life);
   for (const p of G.pops) { p.t += dt; p.y -= 26 * dt; }
   G.pops = G.pops.filter(p => p.t < p.life);
-  for (const f of G.fly) f.t += dt;
-  G.fly = G.fly.filter(f => f.t < f.life);
   if (G.landFx) { G.landFx.t += dt; if (G.landFx.t > 0.5) G.landFx = null; }
   for (const n of G.netFade) n.t += dt;
   G.netFade = G.netFade.filter(n => n.t < n.landT + 0.3);
@@ -1046,11 +1044,11 @@ function drawWings(b, flap, col1, col2) {
   wing(1, b.r * 0.95, b.r * 0.55, 0.55, col2 || col1);
 }
 
-function drawBug(b, f) {
+function drawBug(b) {
   const fading = b.life !== Infinity && b.life < 1.2 ? clamp(b.life / 1.2, 0.15, 1) : 1;
-  const s = (0.6 + b.spawnT * 0.4) * (b.life !== Infinity ? 1 + Math.sin(G.t * 8) * 0.05 : 1) * (f ? f.scale : 1);
+  const s = (0.6 + b.spawnT * 0.4) * (b.life !== Infinity ? 1 + Math.sin(G.t * 8) * 0.05 : 1);
   ctx.save();
-  ctx.globalAlpha = fading * (f ? f.alpha : 1);
+  ctx.globalAlpha = fading;
   ctx.translate(b.x, b.y);
   ctx.rotate(b.head);
   ctx.scale(s, s);
@@ -1831,7 +1829,7 @@ function drawAlbum() {
   });
 
   // grid of every known bug on this map
-  const keys = Object.keys(CFG.BUGS).filter(k => k !== 'coin' && !CFG.BUGS[k].buff);
+  const keys = Object.keys(CFG.BUGS).filter(k => k !== 'coin');
   const cols = 6, cw = 132, ch = 118;
   const gridW = cols * cw;
   const gx0 = (CFG.BASE_W - gridW) / 2 + cw / 2;
@@ -1867,48 +1865,12 @@ function drawAlbum() {
       ctx.font = '800 15px system-ui, -apple-system, Segoe UI, sans-serif';
       ctx.fillText('×' + e.n, cx, cy + 34);
     }
-    // shiny badge: a golden star in the card's corner once this bug was caught shiny
-    if (known && e.shiny) {
-      const sx = cx + cw / 2 - 22, sy = cy - ch / 2 + 22;
-      ctx.save();
-      ctx.translate(sx, sy);
-      ctx.fillStyle = '#ffd75e';
-      ctx.strokeStyle = 'rgba(120,90,0,0.5)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      for (let i = 0; i < 10; i++) {
-        const rr = i % 2 === 0 ? 9 : 4;
-        const a = -Math.PI / 2 + i * Math.PI / 5;
-        if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
-        else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-      }
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.restore();
-    }
   });
 
   const total = keys.length, got = keys.filter(k => album.has(mapId, k)).length;
-  const shinyGot = keys.filter(k => { const e = album.entry(mapId, k); return e && e.shiny; }).length;
   ctx.fillStyle = C.white;
   ctx.font = '800 20px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText(got + ' / ' + total, CFG.BASE_W / 2 - 54, 560);
-  // shiny tally: star icon + "n / total"
-  ctx.save();
-  ctx.translate(CFG.BASE_W / 2 + 46, 560);
-  ctx.fillStyle = '#ffd75e';
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const rr = i % 2 === 0 ? 9 : 4;
-    const a = -Math.PI / 2 + i * Math.PI / 5;
-    if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
-    else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-  }
-  ctx.closePath(); ctx.fill();
-  ctx.fillStyle = C.white;
-  ctx.textAlign = 'left';
-  ctx.font = '800 20px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText(' ' + shinyGot + ' / ' + total, 12, 1);
-  ctx.restore();
+  ctx.fillText(got + ' / ' + total, CFG.BASE_W / 2, 560);
 
   // back glyph
   ctx.strokeStyle = C.white; ctx.lineWidth = 4; ctx.lineCap = 'round';
@@ -2095,25 +2057,7 @@ function draw() {
   drawField();
   drawFieldScore();
   for (const n of G.netFade) drawNet(n);
-  for (const b of G.bugs) drawBug(b);
-  if (G.net) drawNet(G.net);
-  // caught bugs: a quick bouncy swell, a tiny settle, then it just vanishes.
-  // Drawn after the net so the swell is never hidden under it.
-  for (const f of G.fly) {
-    const k = f.t / f.life;
-    let scale;
-    if (k < 0.12) {
-      const u = k / 0.12;                     // fast ease-out rise to the peak
-      scale = 1 + 0.5 * (1 - (1 - u) * (1 - u));
-    } else if (k < 0.35) {
-      const u = (k - 0.12) / 0.23;            // tiny settle back for the bounce
-      scale = 1.5 - 0.1 * u;
-    } else {
-      scale = 1.4;                           // hold: no more shrinking
-    }
-    f.b.x = f.x0; f.b.y = f.y0;
-    drawBug(f.b, { scale });
-  }
+  for (const b of G.bugs) drawBug(b);  if (G.net) drawNet(G.net);
   drawFx();
 
   for (const p of G.parts) {

@@ -31,8 +31,8 @@ Vòng lặp mơ ước: *quét sân → dự đoán → chọn cỡ lưới → 
 | Thông số | Giá trị | Ý nghĩa |
 |---|---|---|
 | `BASE_W × BASE_H` | 1000 × 640 | Thế giới logic, được letterbox vào cửa sổ |
-| Tâm sân | (500, 308) | `FIELD_CX`, `FIELD_CY` |
-| Nửa rộng / nửa cao gốc | 448 / 252 | `FIELD_HW`, `FIELD_HH` |
+| Tâm sân | (500, 338) | `FIELD_CX`, `FIELD_CY` |
+| Nửa rộng / nửa cao gốc | 448 / 282 | `FIELD_HW`, `FIELD_HH` |
 | `FIELD_GROWTH` | 0.0020 / giây | Sân nở ra theo thời gian sống |
 | `FIELD_MAX_SCALE` | 2.0 | Trần nở |
 | `FIELD_VIEW_MAX` | 0.8 | Trần cứng: sân không bao giờ chiếm quá 80% khung hình |
@@ -400,7 +400,6 @@ Tiền chỉ được cộng vào ví khi ván kết thúc (cả tiền trong v�
 - **Không chữ**: màn hình dùng icon (đồng tiền, ngôi sao, huy chương, loa).
 - **Feedback**:
   - Hạt bụi bắn ra khi bắt bọ, màu vàng.
-  - Bọ bắt được không biến mất ngay: to lên nhanh, nhún lại một xíu rồi biến mất luôn (~0.3 s, không fade).
   - Chữ số nảy lên tại điểm bắt (`+N`).
   - Lưới có bóng đổ đậm dần khi rơi; vòng đếm ngược chạy quanh viền.
   - Rung màn hình nhẹ khi trượt.
@@ -426,6 +425,6 @@ Tiền chỉ được cộng vào ví khi ván kết thúc (cả tiền trong v�
 | `play` | Ván chơi |
 | `over` | **Cùng một menu** với `title` (`drawMenu`), chỉ khác: icon replay thay tam giác play, và hiện điểm ván vừa chơi + tiền nhận được + huy chương; highscore sáng lên khi lập kỷ lục |
 | `shop` | Danh sách buff, giá, level pip; quay về màn hình đã mở nó |
-| `album` | Lưới mọi loại bọ theo từng map: đã bắt thì vẽ đúng hình (kèm số lần, ngôi sao vàng ở góc nếu đã bắt được shiny), chưa bắt thì là bóng đen `?`; tab ở trên đổi map; dưới cùng có bộ đếm `đã bắt / tổng` và `sao shiny / tổng` |
+| `album` | Lưới mọi loại bọ theo từng map: đã bắt thì vẽ đúng hình (kèm số lần, dấu shiny), chưa bắt thì là bóng đen `?`; tab ở trên đổi map |
 
 `G.shopFrom` ghi nhớ shop được mở từ `title` hay `over` để nút quay lại đúng chỗ.
