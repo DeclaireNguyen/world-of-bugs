@@ -56,7 +56,9 @@ window.CFG = {
   COIN_SPAWN_FIRST: 6, COIN_SPAWN_SECOND: 8, // the first coin bug at 6 s, the second 8 s later
   BUFF_RAPID_DELAY: 0.45,             // drop-delay multiplier while active
   BUFF_CALM_DRAIN: 0.2,               // calm buff: energy drains at this share of the normal rate
-  SHINY_ODDS: 1 / 10000,              // shiny variant: catching it refills the whole energy bar
+  SHINY_ODDS: 1 / 1000,               // shiny variant: catching it refills the whole energy bar
+  PRISMATIC_ODDS: 1 / 10000,          // prismatic: rarer rainbow variant (a shiny), same reward
+  BUFFS_ENABLED: false,               // buff bugs + buff effects are temporarily switched off
   BUFF_WIDE_BONUS: 70,                // added to the net's max size while active
   BUFF_SWARM_SPAWN: 0.55, BUFF_SWARM_CAP: 1.5,
 

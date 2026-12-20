@@ -124,11 +124,12 @@ const album = {
     const m = this.data[mapId];
     return !!(m && m[type]);
   },
-  add(mapId, type, shiny) {
+  add(mapId, type, variant) {
     const m = this.data[mapId] || (this.data[mapId] = {});
     const e = m[type] || (m[type] = { n: 0, shiny: false });
     e.n++;
-    if (shiny) e.shiny = true;
+    if (variant) e.shiny = true;
+    if (variant === 'prismatic') e.prismatic = true;
     store.set('netdrop_album', JSON.stringify(this.data));
   },
   count(mapId) {
@@ -254,6 +255,14 @@ function spawnOne(typeKey) {
   spawnBug(key, rand(F.l + 90, F.r - 90), rand(F.t + 90, F.b - 90));
 }
 
+function rollVariant(archetype) {
+  if (archetype === 'evader') return null;         // coin / buff bugs are never shiny
+  const r = Math.random();
+  if (r < CFG.PRISMATIC_ODDS) return 'prismatic';
+  if (r < CFG.PRISMATIC_ODDS + CFG.SHINY_ODDS) return 'shiny';
+  return null;
+}
+
 function spawnBug(key, x, y) {
   // map variants can retune a bug's stats and colours (e.g. the night map)
   const v = (G.map && G.map.bugVariants && G.map.bugVariants[key]) || null;
@@ -265,7 +274,7 @@ function spawnBug(key, x, y) {
     phase: rand(0, TAU), flap: rand(0, TAU),     spawnT: 0, dead: false,
     life: Infinity, value: 0,
     tint: (t.archetype !== 'evader' && G.buffs.swarm > 0) ? '#c9a8ff' : null,
-    shiny: t.archetype !== 'evader' && Math.random() < CFG.SHINY_ODDS,
+    variant: rollVariant(t.archetype),
   };
   if (key === 'coin') { b.life = CFG.COIN_LIFE; b.value = Math.round(rand(CFG.COIN_MIN, CFG.COIN_MAX)); }
   if (b.buff) b.life = CFG.BUFF_LIFE;
@@ -604,7 +613,7 @@ function applyBuff(id) {
 }
 
 function judge(n) {
-  let caught = 0, nearMiss = false, sum = 0, clang = 0, shinyCaught = false;
+  let caught = 0, nearMiss = false, sum = 0, clang = 0, variantCaught = null;
   let coinCaught = false, buffCaught = null;
   const hits = [];
   const halfW = n.w / 2, halfH = n.h / 2;
@@ -622,7 +631,7 @@ function judge(n) {
       }
       caught++;
       b.dead = true;
-      if (b.type !== 'coin') album.add((G.map || CFG.MAPS[0]).id, b.type, b.shiny);
+      if (b.type !== 'coin') album.add((G.map || CFG.MAPS[0]).id, b.type, b.variant);
       if (b.type === 'coin') {
         coinCaught = true;
         G.runMoney += b.value;
@@ -637,8 +646,8 @@ function judge(n) {
         popText(b.x, b.y - 18, '+' + Math.round(CFG.ENERGY_PICKUP_FRAC * 100), BUFFS.find(x => x.id === b.buff).color);
       } else {
         sum += b.pts;
-        hits.push({ x: b.x, y: b.y, pts: b.pts, shiny: b.shiny });
-        if (b.shiny) shinyCaught = true;
+        hits.push({ x: b.x, y: b.y, pts: b.pts, variant: b.variant });
+        if (b.variant) variantCaught = b.variant;
         burst(b.x, b.y, C.great, 12);
       }
     } else if (Math.hypot(Math.max(0, ex), Math.max(0, ey)) <= CFG.NEAR_MISS_MARGIN) {
@@ -658,10 +667,11 @@ function judge(n) {
       popText(h.x, h.y - 18, '+' + Math.round(h.pts * multi), C.great);
     }
     addEnergy(gain);
-    if (shinyCaught) {
-      // shiny bug: the whole bar refills at once
+    if (variantCaught) {
+      // shiny / prismatic bug: the whole bar refills at once
       addEnergy(G.energyMax);
-      popText(n.cx, n.cy - 66, 'SHINY!', '#ffe9a3');
+      const prism = variantCaught === 'prismatic';
+      popText(n.cx, n.cy - 66, prism ? 'PRISMATIC!' : 'SHINY!', prism ? '#c8f0ff' : '#ffe9a3');
       Sound.chime(4);
     }
     n.caught = caught;
@@ -1063,16 +1073,25 @@ function drawBug(b) {
 
   const flap = 0.55 + Math.sin(b.flap) * 0.35;
 
-  // shiny variant: a pulsing golden halo and sparkles
-  if (b.shiny) {
+  // shiny / prismatic variant: a pulsing halo and orbiting sparkles
+  if (b.variant) {
+    const prism = b.variant === 'prismatic';
     ctx.save();
     ctx.globalAlpha = 0.55 + Math.sin(G.t * 7 + b.phase) * 0.25;
-    ctx.strokeStyle = '#ffe9a3';
+    if (prism) {
+      // rainbow ring: sweep the hue around the circle
+      const grad = ctx.createLinearGradient(-b.r - 6, -b.r - 6, b.r + 6, b.r + 6);
+      grad.addColorStop(0, '#ff9ad5'); grad.addColorStop(0.33, '#ffe9a3');
+      grad.addColorStop(0.66, '#9ff5c8'); grad.addColorStop(1, '#a8c8ff');
+      ctx.strokeStyle = grad;
+    } else {
+      ctx.strokeStyle = '#ffe9a3';
+    }
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(0, 0, b.r + 6, 0, TAU);
     ctx.stroke();
-    ctx.fillStyle = '#fff7d6';
+    ctx.fillStyle = prism ? '#e6f6ff' : '#fff7d6';
     for (let i = 0; i < 3; i++) {
       const a = G.t * 2.2 + i * TAU / 3 + b.phase;
       const rr = b.r + 8;
@@ -1095,8 +1114,14 @@ function drawBug(b) {
       drawWings(b, flap, b.vc ? b.vc.wing : '#f4f6f2');
       ctx.fillStyle = b.vc ? b.vc.body : '#3a3a2f';
       ctx.beginPath(); ctx.ellipse(0, 0, b.r * 0.28, b.r * 0.14, 0, 0, TAU); ctx.fill();
+      // antennae: thin lines from the body out to the tips, so they stay attached
+      ctx.strokeStyle = b.vc ? b.vc.body : '#3a3a2f'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
       for (const side of [-1, 1]) {
-        ctx.beginPath(); ctx.arc(-2, side * b.r * 0.55, b.r * 0.12, 0, TAU); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-2, side * b.r * 0.12);
+        ctx.quadraticCurveTo(-b.r * 0.1, side * b.r * 0.38, -2, side * b.r * 0.55);
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(-2, side * b.r * 0.55, b.r * 0.09, 0, TAU); ctx.fill();
       }
       break;
     case 'fly':
@@ -1211,12 +1236,9 @@ function drawBug(b) {
       // segment joints
       ctx.fillStyle = joint;
       for (const jx of [-L * 0.3, L * 0.35]) { ctx.beginPath(); ctx.arc(jx, 0, 1.8, 0, TAU); ctx.fill(); }
-      // head + antennae
+      // head
       ctx.fillStyle = body;
       ctx.beginPath(); ctx.ellipse(L * 0.78, 0, b.r * 0.28, b.r * 0.2, 0, 0, TAU); ctx.fill();
-      ctx.strokeStyle = limb; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(L * 0.85, 0); ctx.lineTo(L * 0.98, -b.r * 0.45); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(L * 0.85, 0); ctx.lineTo(L * 0.98, b.r * 0.45); ctx.stroke();
       ctx.restore();
       break;
     }
@@ -1848,7 +1870,7 @@ function drawAlbum() {
     roundRect(cx - cw / 2 + 8, cy - ch / 2 + 8, cw - 16, ch - 16, 16);
     ctx.fill();
     // draw the bug itself (or a dark silhouette if unknown)
-    const fake = { type: k, r: 18, x: 0, y: 0, head: -Math.PI / 2, head_rot: 0, phase: 0, flap: 1.2, spawnT: 1, life: Infinity, shiny: !!(e && e.shiny), armorOpen: true, armorT: 9, dashState: 'hover', stats: CFG.BUGS[k] };
+    const fake = { type: k, r: 18, x: 0, y: 0, head: -Math.PI / 2, head_rot: 0, phase: 0, flap: 1.2, spawnT: 1, life: Infinity, variant: e && e.prismatic ? 'prismatic' : (e && e.shiny ? 'shiny' : null), armorOpen: true, armorT: 9, dashState: 'hover', stats: CFG.BUGS[k] };
     ctx.save();
     ctx.translate(cx, cy - 10);
     if (known) {
@@ -1864,11 +1886,22 @@ function drawAlbum() {
       ctx.font = '900 20px system-ui, -apple-system, Segoe UI, sans-serif';
       ctx.fillText('?', cx, cy - 10);
     }
-    // caught count
+    // caught count + variant badges (★ shiny, ◆ prismatic)
     if (known) {
       ctx.fillStyle = mc.field;
       ctx.font = '800 15px system-ui, -apple-system, Segoe UI, sans-serif';
       ctx.fillText('×' + e.n, cx, cy + 34);
+      let bx = cx + 44;
+      if (e.prismatic) {
+        ctx.fillStyle = '#c8f0ff';
+        ctx.font = '900 16px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.fillText('◆', bx, cy - ch / 2 + 24);
+        bx += 16;
+      } else if (e.shiny) {
+        ctx.fillStyle = '#ffe9a3';
+        ctx.font = '900 16px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.fillText('★', bx, cy - ch / 2 + 24);
+      }
     }
   });
 

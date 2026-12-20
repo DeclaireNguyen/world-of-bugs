@@ -196,10 +196,26 @@ và mỗi bọ thuộc một **tier** độ khó:
 
 | Tier | Loại | Tốc độ | Bán kính | Archetype | Đặc trưng |
 |---|---|---|---|---|---|
-   | 3 | stick | 26 | 14 | `drifter` | bay lượn chậm bình thường; màu gần như hòa vào sân (ngụy trang), không có bóng; thân dài nhiều đốt, 6 chân khớp, râu lượn sóng |
+   | 3 | stick | 26 | 24 | `drifter` | bay lượn chậm bình thường; màu gần như hòa vào sân (ngụy trang), không có bóng; thân dài nhiều đốt, 6 chân khớp |
 | 2 | cricket | 46 (lúc nhảy ×2.4) | 14 | `hopper` | nhảy 0.28 s rồi đứng yên 0.55 s, lặp lại; hướng nhảy xen kẽ trái/phải quanh một trục xoay chậm |
 | 4 | ghostmoth | 49 | 15 | `phaser` | hiện 1.5 s rồi **mờ gần như tàng hình** 4 s (còn ~5% độ hiện, fade mượt); vẫn bắt được |
 | 5 | spider | 40 | 15 | `swinger` | tụt xuống trên tơ, chỉ đi lên/xuống theo phương thẳng đứng, rồi rút lên và thả chỗ khác |
+
+### Cast theo map
+Mỗi map có một cast riêng: roster đổi vài con trong pool cơ bản.
+
+**Map Meadow (sáng)** — map gốc, dễ hơn.
+- Pool: moth, butterfly (có sẵn) → fly (tier 2) → **stick** (tier 3, thay beetle) → bee (tier 4) → grasshopper (tier 5).
+- Không có override độ khó: dùng toàn bộ giá trị gốc của `CFG`.
+- Bảng màu: sân xanh cỏ (`#a9c964`), viền `#8fb24b`, hoa vàng (`#f2c14a` / `#e09a2d`), nền nâu rêu `#26261f`.
+- Đặc trưng: stick bug ngụy trang gần như hòa vào sân; grasshopper lao theo nhịp.
+
+**Map Night Bog (tối)** — khó hơn.
+- Pool: moth, butterfly (đổi màu tím/hồng) → cricket (tier 2, thay fly) → beetle (tier 3) → ghostmoth (tier 4, thay bee) → spider (tier 5, thay grasshopper).
+- Override độ khó: `SPAWN_MIN` 0.42, `DRAIN_BASE` 4.42, `FIELD_GROWTH` 0.0023, `BUG_CAP_STEP` 1.2.
+- Bảng màu: sân xanh thẫm (`#3b4a5e`), viền `#26364a`, hoa tím (`#7a6bd8` / `#4a3fa0`), nền gần đen `#0d0b1a`.
+- `bugVariants`: đổi màu moth/butterfly và tốc độ beetle (52).
+- Đặc trưng: ghostmoth mờ gần như tàng hình, spider treo tơ lên xuống.
 
 ### Triết lý cân bằng
 Mọi bọ đều "bắt là xong", nên độ khó đến từ **khả năng đoán trước** và **cách chúng di chuyển**:
