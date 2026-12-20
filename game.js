@@ -1046,8 +1046,8 @@ function drawWings(b, flap, col1, col2) {
   // hinge at the wing root; flap sweeps symmetrically around a nearly neutral
   // pose (a positive-only sweep pushed both wings backwards) and tilts the
   // wing laterally instead of swinging it behind the body
-  const sweep = (flap - 0.55) * 1.1;
-  const tilt = 0.75 + 0.25 * clamp((flap - 0.2) / 0.7, 0, 1);
+  const sweep = (flap - 0.55) * 0.5;
+  const tilt = 0.85 + 0.15 * clamp((flap - 0.2) / 0.7, 0, 1);
   const wing = (side, len, wid, color, alpha) => {
     ctx.save();
     ctx.translate(b.r * 0.08, side * b.r * 0.06);
@@ -1083,7 +1083,9 @@ function drawBug(b) {
 
   // map variant: a soft glow marks bugs whose stats were retuned by the active map
 
-  const flap = 0.55 + Math.sin(b.flap) * 0.35;
+  // moth and fly flap slower - a fast wide cycle reads as jitter at their size
+  const flapRate = (b.type === 'moth' || b.type === 'fly') ? 0.55 : 1;
+  const flap = 0.6 + Math.sin(b.flap * flapRate) * 0.22;
 
   // shiny / prismatic variant: a pulsing halo and orbiting sparkles
   if (b.variant) {
@@ -1129,8 +1131,8 @@ function drawBug(b) {
       ctx.fillStyle = wc;
       // slow, shallow flap for the butterfly - a wide fast cycle reads as jitter
       const fl = b.flap * 0.5;
-      const fw = 0.62 + 0.38 * Math.abs(Math.sin(fl));
-      const hw = 0.62 + 0.38 * Math.abs(Math.sin(fl - 0.6));
+      const fw = 0.72 + 0.28 * Math.abs(Math.sin(fl));
+      const hw = 0.72 + 0.28 * Math.abs(Math.sin(fl - 0.6));
       for (const side of [-1, 1]) {
         // forewing
         ctx.save();
