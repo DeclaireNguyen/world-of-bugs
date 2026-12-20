@@ -212,7 +212,7 @@ Mỗi map có cast riêng (roster đổi vài con). Thứ tự dưới đây the
 
    | Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
    |---|---|---|---|---|---|
-   | spider | 40 | 15 | 20 | `swinger` | tụt xuống trên tơ, chỉ đi lên/xuống theo phương thẳng đứng, **cắn mất 5% sinh lực**, rồi rút lên và thả chỗ khác |
+   | spider | 40 | 15 | 20 | `swinger` | tụt xuống trên tơ, chỉ đi lên/xuống theo phương thẳng đứng, rồi rút lên và thả chỗ khác |
 
 ### Triết lý cân bằng
 Mọi bọ đều "bắt là xong", nên độ khó đến từ **khả năng đoán trước** và **cách chúng di chuyển**:
@@ -241,7 +241,7 @@ Tốc độ thực tế = `speed × speedMult`.
 - **drifter** (`stick`): bay lượn chậm, hướng hơi lắc nhẹ. Thân là vài que cùng màu với sân nên gần như khó thấy.
 - **hopper** (`cricket`): nhảy thẳng một quãng rồi đứng yên một nhịp, lặp lại. Khe bắt là lúc nó đứng yên.
 - **phaser** (`ghostmoth`): hiện rồi tàng hình hoàn toàn theo chu kỳ cố định; lúc tàng hình vẫn bắt được (không thấy nhưng vẫn trúng nếu đoán đúng vị trí). Quỹ đạo trôi mượt, dễ đoán.
-- **swinger** (`spider`): treo trên tơ từ đỉnh sân, chỉ di chuyển lên xuống theo dây; chạm đáy thì cắn người chơi mất 5% sinh lực rồi rút lên và thả xuống chỗ khác.
+- **swinger** (`spider`): treo trên tơ từ đỉnh sân, chỉ di chuyển lên xuống theo dây; chạm đáy thì rút lên và thả xuống chỗ khác.
 - **evader** (`coin` và các bọ buff): bay thẳng nhanh, nảy tường tất định.
   **Cố ý không né lưới** — nếu né thì người chơi có cảm giác bị chơi bẩn; khó là do tốc độ, không do gian lận.
 

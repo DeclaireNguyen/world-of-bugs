@@ -312,7 +312,6 @@ function spawnBug(key, x, y) {
       b.threadMin = 60; b.threadMax = (F.b - F.t) * 0.8;
       b.swState = 'descend'; b.swT = 0;
       b.swAng = rand(-0.5, 0.5); b.swDir = Math.random() < 0.5 ? -1 : 1;
-      b.bit = false;
       break;
     }
   }
@@ -479,28 +478,21 @@ function updateBug(b, dt) {
       break;
     }
     case 'swinger': {
-      // spider: drop on a thread, sway, bite the player if it reaches the ground, climb back
+      // spider: drop on a thread, hang, climb back, re-drop elsewhere
       b.swT += dt;
       if (b.swState === 'descend') {
         b.thread += 190 * dt;
         if (b.thread >= b.threadMax) { b.thread = b.threadMax; b.swState = 'sway'; b.swT = 0; }
       } else if (b.swState === 'sway') {
-        if (b.swT > 0.9 && !b.bit) {
-          // bites the player: a flat energy loss, then it climbs back
-          b.bit = true;
-          G.energy = Math.max(0, G.energy - G.energyMax * t.biteFrac);
-          startEnergyGhost(G.energy + G.energyMax * t.biteFrac);
-          if (G.energy <= 0) endGame();
-          Sound.warn();
-          b.swState = 'ascend'; b.swT = 0;
-        }
+        // hangs at the bottom for a beat, then climbs back up - no bite
+        if (b.swT > 0.9) { b.swState = 'ascend'; b.swT = 0; }
       } else {
         b.thread -= 260 * dt;
         if (b.thread <= b.threadMin) {
           // back at the top: re-drop somewhere else
           b.thread = b.threadMin;
           b.sx = clamp(rand(F.l + 60, F.r - 60), F.l + 40, F.r - 40);
-          b.bit = false; b.swState = 'descend'; b.swT = 0;
+          b.swState = 'descend'; b.swT = 0;
         }
       }
       // hangs straight down: it only moves up and down, never left or right
@@ -1258,7 +1250,7 @@ function drawBug(b) {
           ctx.stroke();
         }
       }
-      ctx.fillStyle = b.bit ? '#7a3a3a' : '#2b2733';
+      ctx.fillStyle = '#2b2733';
       ctx.beginPath(); ctx.arc(0, 0, b.r * 0.7, 0, TAU); ctx.fill();
       ctx.fillStyle = '#c0392b';
       for (const off of [-1, 1]) { ctx.beginPath(); ctx.arc(b.r * 0.2, off * b.r * 0.22, b.r * 0.12, 0, TAU); ctx.fill(); }
