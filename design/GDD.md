@@ -201,12 +201,12 @@ Mỗi map có cast riêng (roster đổi vài con). Thứ tự dưới đây the
 
    | Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
    |---|---|---|---|---|---|
-   | cricket | 46 (lúc nhảy ×2.4) | 14 | 6 | `hopper` | nhảy 0.28 s rồi đứng yên 0.55 s, lặp lại |
+   | cricket | 46 (lúc nhảy ×2.4) | 14 | 6 | `hopper` | nhảy 0.28 s rồi đứng yên 0.55 s, lặp lại; hướng nhảy xen kẽ trái/phải quanh một trục xoay chậm |
 3. **ghostmoth** (cap ≥ 8) — thay bee
 
    | Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
    |---|---|---|---|---|---|
-   | ghostmoth | 58 | 15 | 8 | `phaser` | hiện 1 s rồi **mờ gần như tàng hình** 4 s (còn ~3% độ hiện, fade mượt); vẫn bắt được |
+   | ghostmoth | 49 | 15 | 8 | `phaser` | hiện 1.5 s rồi **mờ gần như tàng hình** 4 s (còn ~5% độ hiện, fade mượt); vẫn bắt được |
 4. **beetle** (cap ≥ 12) — giữ nguyên, nhanh hơn 30%
 5. **spider** (cap ≥ 16) — thay grasshopper
 
@@ -239,8 +239,8 @@ Tốc độ thực tế = `speed × speedMult`.
 - **tank** (`beetle`): bay thẳng, phản xạ ở tường.
 - **dasher** (`grasshopper`): chu kỳ hover → ngắm → lao. Vạch ngắm hiện trước khi lao.
 - **drifter** (`stick`): bay lượn chậm, hướng hơi lắc nhẹ. Thân là vài que cùng màu với sân nên gần như khó thấy.
-- **hopper** (`cricket`): nhảy thẳng một quãng rồi đứng yên một nhịp, lặp lại. Khe bắt là lúc nó đứng yên.
-- **phaser** (`ghostmoth`): hiện 1 s rồi fade xuống gần như tàng hình (~3%) trong 4 s theo chu kỳ cố định, fade mượt chứ không cắt đột ngột; cánh và râu cũng mờ theo. Lúc tàng hình vẫn bắt được (gần như không thấy nhưng vẫn trúng nếu đoán đúng vị trí). Quỹ đạo trôi mượt, dễ đoán.
+- **hopper** (`cricket`): nhảy theo hình zig-zag — mỗi cú nhảy lệch ±40° xen kẽ quanh một trục xoay chậm, rồi đứng yên một nhịp. Khe bắt là lúc nó đứng yên.
+- **phaser** (`ghostmoth`): hiện 1.5 s rồi fade xuống gần như tàng hình (~5%) trong 4 s theo chu kỳ cố định, fade mượt chứ không cắt đột ngột; cánh và râu cũng mờ theo. Lúc tàng hình vẫn bắt được (gần như không thấy nhưng vẫn trúng nếu đoán đúng vị trí). Quỹ đạo trôi mượt, dễ đoán.
 - **swinger** (`spider`): treo trên tơ từ đỉnh sân, chỉ di chuyển lên xuống theo dây; độ sâu mỗi lần thả là ngẫu nhiên (45–95% chiều cao sân), giữ ở dưới 1.35 s rồi rút lên và thả xuống chỗ khác.
 - **evader** (`coin` và các bọ buff): bay thẳng nhanh, nảy tường tất định.
   **Cố ý không né lưới** — nếu né thì người chơi có cảm giác bị chơi bẩn; khó là do tốc độ, không do gian lận.
@@ -275,14 +275,13 @@ Cap chỉ tăng **từng bước một** theo số bọ đã bắt, nên mỗi l
 |---|---|---|
 | `WAVE_SECONDS` | 20 s | Mỗi wave dài 20 giây (có âm chuông) |
 | `SPAWN_BASE` | 2.4 s | Khoảng cách spawn khi cap = 2 (giới hạn theo cap) |
-| `SPAWN_CAP_EXP` | 0.45 | Số mũ: spawn tỉ lệ thuận với cap nhưng dưới tuyến tính |
+| `SPAWN_CAP_EXP` | 0.62 | Số mũ: spawn tỉ lệ thuận với cap nhưng dưới tuyến tính |
 | `SPAWN_MIN` | 0.50 s | Sàn của cả hai giới hạn |
-| `SPAWN_MIN_START` | 2.50 s | Giới hạn thời gian lúc bắt đầu (rất chặt) |
-| `SPAWN_MIN_RAMP` | 0.012 | Giới hạn thời gian giảm dần mỗi giây sống |
+| `SPAWN_MIN_START` | 1.60 s | Giới hạn thời gian lúc bắt đầu |
+| `SPAWN_MIN_RAMP` | 0.020 | Giới hạn thời gian giảm dần mỗi giây sống |
 | `BUG_CAP_BASE` | 2 | Cap khởi điểm |
 | `BUG_CAP_STEP` | 1 | Mỗi bậc cap đắt dần: +1 con (tổng 1) → +2 (tổng 3) → +3 (tổng 6)… cap 2 → 3 → 4 → 5; map tối 1.2 |
 | `BUG_CAP_MAX` | 24 | Trần |
-| `SPAWN_GRACE` | — | Nếu sân còn ≤ 1 con bọ, spawn ngay lập tức thay vì chờ |
 | `SPEED_RAMP` | 0.035 | Tốc độ bọ tăng mỗi wave |
 | `SPEED_MAX` | 1.9 | Trần hệ số tốc độ |
 | `SCORE_SPEED` | 0.0004 | Tốc độ còn tăng nhẹ theo điểm |
@@ -290,8 +289,8 @@ Cap chỉ tăng **từng bước một** theo số bọ đã bắt, nên mỗi l
 ```
 target        = 2 + 0.5 × (wave − 1)                // chỉ dùng cho hiển thị
 spawnInterval = max( timeLimit, capLimit )
-timeLimit     = max(0.50, 2.50 − 0.012 × giây_đã_sống)
-capLimit      = 2.4 × (2 / cap) ^ 0.45
+timeLimit     = max(0.50, 1.60 − 0.020 × giây_đã_sống)
+capLimit      = 2.4 × (2 / cap) ^ 0.62
 cap           = 2 + số_bậc_lớn_nhất_sao_cho step × n(n+1)/2 ≤ tổng_bọ_đã_bắt   // mỗi bậc +1 con
 speedMult     = min(1.9, 1 + 0.035 × (wave−1) + 0.0004 × score)
 ```
@@ -301,11 +300,11 @@ nên tốc độ nới cap ổn định. Wave chỉ còn là đồng hồ: nó �
 `CATCH_CARRY` (50%) số bọ đã bắt giữ lại khi sang wave mới.
 
 **Hai giới hạn spawn là AND, không phải OR** — khoảng cách spawn lấy cái **chậm hơn** của hai cái:
-- *Giới hạn theo cap*: cap càng lớn thì bọ càng được lấp nhanh, nhưng dưới tuyến tính (số mũ 0.45).
-- *Giới hạn theo thời gian*: bắt đầu ở 2.50 s, giảm 0.012 mỗi giây, chạm đáy 0.50 s sau ~167 s.
+- *Giới hạn theo cap*: cap càng lớn thì bọ càng được lấp nhanh, nhưng dưới tuyến tính (số mũ 0.62).
+- *Giới hạn theo thời gian*: bắt đầu ở 1.60 s, giảm 0.020 mỗi giây, chạm đáy 0.50 s sau ~55 s.
 
-Vì cap tăng rất nhanh, giới hạn thời gian chính là thứ giữ đầu game thưa thớt: ở 0 s, dù cap đã cao thì spawn vẫn cách 2.50 s.
-Ví dụ: t=0 s, cap 24 → 2.50 s; t=60 s → 1.78 s; t=120 s, cap 24 → 1.06 s; t=180 s → 0.78 s.
+Vì cap tăng rất nhanh, giới hạn thời gian chính là thứ giữ đầu game thưa thớt: ở 0 s, dù cap đã cao thì spawn vẫn cách 1.60 s.
+Ví dụ: t=0 s → 1.60 s; t=30 s → 1.00 s; t=60 s trở đi: cap 8 → 1.02 s, cap 12 → 0.79 s, cap 16 → 0.66 s, cap 24 → 0.51 s.
 
 Bọ spawn thành cụm ở một vị trí ngẫu nhiên trong sân, không quá cap.
 

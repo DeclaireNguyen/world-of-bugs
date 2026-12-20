@@ -34,14 +34,14 @@ window.CFG = {
   // difficulty
   WAVE_SECONDS: 20,
   SPAWN_BASE: 2.4, SPAWN_MIN: 0.50,
-  SPAWN_CAP_EXP: 0.45,               // cap limit = SPAWN_BASE x (BUG_CAP_BASE / cap)^EXP
-  SPAWN_MIN_START: 2.50,             // time limit starts strict and eases down over the run
-  SPAWN_MIN_RAMP: 0.012,             // time limit -= this much per second elapsed
+  SPAWN_CAP_EXP: 0.62,               // cap limit = SPAWN_BASE x (BUG_CAP_BASE / cap)^EXP - bigger cap, faster spawn
+  SPAWN_MIN_START: 1.60,             // time limit starts strict and eases down over the run
+  SPAWN_MIN_RAMP: 0.020,             // time limit -= this much per second elapsed (hits the floor at ~60 s)
   SPEED_RAMP: 0.035, SPEED_MAX: 1.9, SCORE_SPEED: 0.0004,
   BUG_CAP_BASE: 2, BUG_CAP_MAX: 24,
   BUG_CAP_STEP: 1,                  // cap steps get more expensive: +1 catch (total 1), +2 (total 3), +3 (total 6) ...
   CATCH_CARRY: 0.5,                  // share of the wave's catch credit kept into the next wave
-  SPAWN_GRACE: 2.5,                  // if the field is (almost) empty, spawn immediately instead of waiting  // spawn order: each entry unlocks one step of the cap, one at a time.
+  // spawn order: each entry unlocks one step of the cap, one at a time.
   // New bug types are introduced by the biggest bug cap reached in the run, not by the wave number.
   INTRO_CAP: { fly: 5, bee: 8, beetle: 12, grasshopper: 16 },
   // buffs (unlocked / upgraded with money)
@@ -109,7 +109,7 @@ window.CFG = {
     stick:      { speed: 26, r: 24, pts: 12, archetype: 'drifter' },
     // night-only cast
     cricket:    { speed: 46, r: 14, pts: 6,  archetype: 'hopper', hopTime: 0.28, restTime: 0.55 },
-    ghostmoth:  { speed: 58, r: 15, pts: 8,  archetype: 'phaser', phaseOn: 1.0, phaseOff: 4.0 },
+    ghostmoth:  { speed: 49, r: 15, pts: 8,  archetype: 'phaser', phaseOn: 1.5, phaseOff: 4.0 },
     spider:     { speed: 40, r: 15, pts: 20, archetype: 'swinger' },
     coin:       { speed: 105, r: 15, pts: 0,  archetype: 'evader' },
     buff_rapid: { speed: 140, r: 14, pts: 0,  archetype: 'evader', buff: 'rapid' },

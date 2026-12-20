@@ -296,9 +296,10 @@ function spawnBug(key, x, y) {
       b.evT = rand(0.1, 0.4);
       break;
     case 'hopper':
-      // cricket: a hop, then a clear pause
+      // cricket: a hop, then a clear pause; hops alternate left/right of a slowly turning heading
       b.hopState = 'rest'; b.hopT = rand(0.2, 0.6);
       b.heading = rand(0, TAU);
+      b.hopBase = b.heading; b.hopDir = 1;
       break;
     case 'phaser':
       // ghost moth: visible, then fully gone, on a fixed cycle
@@ -446,12 +447,16 @@ function updateBug(b, dt) {
       break;
     }
     case 'hopper': {
-      // cricket: leap, land, sit still for a beat, leap again
+      // cricket: leap, land, sit still for a beat, leap again.
+      // Each hop alternates left/right of a base heading that slowly turns, so the
+      // path is a readable zig-zag instead of a random jump.
       b.hopT -= dt;
       if (b.hopT <= 0) {
         if (b.hopState === 'rest') {
           b.hopState = 'hop'; b.hopT = t.hopTime;
-          b.heading = rand(0, TAU);
+          b.hopBase += 0.35;                              // the pattern slowly rotates
+          b.heading = b.hopBase + b.hopDir * 0.7;          // ~40° to either side
+          b.hopDir = -b.hopDir;
         } else {
           b.hopState = 'rest'; b.hopT = t.restTime;
         }
@@ -469,7 +474,7 @@ function updateBug(b, dt) {
       if (b.phHidden && b.phT >= t.phaseOff) { b.phHidden = false; b.phT = 0; }
       else if (!b.phHidden && b.phT >= t.phaseOn) { b.phHidden = true; b.phT = 0; }
       // smooth fade instead of a hard cut
-      const visTarget = b.phHidden ? 0.03 : 1;
+      const visTarget = b.phHidden ? 0.05 : 1;
       b.phVis += (visTarget - b.phVis) * Math.min(1, dt * 3.5);
       b.pAng += dt * 0.9;
       b.pR += Math.sin(b.pAng * 1.7) * 8 * dt;
