@@ -74,6 +74,7 @@ const inField = p => p.x >= F.l && p.x <= F.r && p.y >= F.t && p.y <= F.b;
 // applyMap() writes the overrides straight into CFG and restores BASE when switching back.
 const BASE = {
   SPAWN_BASE: CFG.SPAWN_BASE, SPAWN_MIN: CFG.SPAWN_MIN, DRAIN_BASE: CFG.DRAIN_BASE,
+  DRAIN_PER_CATCH: CFG.DRAIN_PER_CATCH,
   FIELD_GROWTH: CFG.FIELD_GROWTH, BUG_CAP_STEP: CFG.BUG_CAP_STEP,
 };
 
@@ -1115,14 +1116,24 @@ function drawBug(b) {
       ctx.beginPath(); ctx.ellipse(2, 0, b.r * 0.45, b.r * 0.28, 0, 0, TAU); ctx.fill();
       break;
     case 'butterfly': {
-      // four wings: upper pair larger, lower pair close behind, all anchored to the body
+      // four wings hinged at the body: they foreshorten side-on as they flap,
+      // and the hindwing trails the forewing by a phase offset
       const wc = b.vc ? b.vc.wing : '#f4f6f2';
       ctx.fillStyle = wc;
+      const fw = Math.abs(Math.sin(b.flap));
+      const hw = Math.abs(Math.sin(b.flap - 0.8));
       for (const side of [-1, 1]) {
+        // forewing
         ctx.save();
-        ctx.rotate(side * flap * 0.45);
-        ctx.beginPath(); ctx.ellipse(b.r * 0.15, side * b.r * 0.5, b.r * 0.62, b.r * 0.46, side * 0.25, 0, TAU); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(-b.r * 0.35, side * b.r * 0.55, b.r * 0.55, b.r * 0.42, -side * 0.3, 0, TAU); ctx.fill();
+        ctx.translate(b.r * 0.12, side * b.r * 0.1);
+        ctx.scale(0.4 + 0.6 * fw, 1);
+        ctx.beginPath(); ctx.ellipse(b.r * 0.08, side * b.r * 0.45, b.r * 0.6, b.r * 0.44, side * 0.25, 0, TAU); ctx.fill();
+        ctx.restore();
+        // hindwing, hinged further back and flapping slightly behind
+        ctx.save();
+        ctx.translate(-b.r * 0.18, side * b.r * 0.1);
+        ctx.scale(0.4 + 0.6 * hw, 1);
+        ctx.beginPath(); ctx.ellipse(-b.r * 0.18, side * b.r * 0.42, b.r * 0.52, b.r * 0.38, -side * 0.3, 0, TAU); ctx.fill();
         ctx.restore();
       }
       // body along the heading
