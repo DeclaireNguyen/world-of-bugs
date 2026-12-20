@@ -1549,6 +1549,14 @@ function drawHUD() {
   ctx.font = '800 15px system-ui, -apple-system, Segoe UI, sans-serif';
   ctx.fillText(fieldCount() + '/' + (G.bugCapNow || 0), bx + bw + 44, by + bh / 2 + 1);
 
+  // run timer left of the bar, same small style as the bug count
+  const secs = Math.floor(G.elapsed);
+  const clock = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.font = '800 15px system-ui, -apple-system, Segoe UI, sans-serif';
+  ctx.fillText(clock, bx - 44, by + bh / 2 + 1);
+
   // active buffs under the bar (small)
   let i = 0;
   const nBuffs = Object.keys(G.buffs).length;
