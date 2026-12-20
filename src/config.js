@@ -34,7 +34,7 @@ window.CFG = {
   // difficulty
   WAVE_SECONDS: 20,
   SPAWN_BASE: 2.4, SPAWN_MIN: 0.50,
-  SPAWN_CAP_EXP: 0.62,               // cap limit = SPAWN_BASE x (BUG_CAP_BASE / cap)^EXP - bigger cap, faster spawn
+  SPAWN_CAP_EXP: 0.5,                 // cap limit = SPAWN_BASE x (BUG_CAP_BASE / cap)^EXP - bigger cap, faster spawn
   SPAWN_MIN_START: 1.60,             // time limit starts strict and eases down over the run
   SPAWN_MIN_RAMP: 0.020,             // time limit -= this much per second elapsed (hits the floor at ~60 s)
   SPEED_RAMP: 0.035, SPEED_MAX: 1.9, SCORE_SPEED: 0.0004,
@@ -43,7 +43,7 @@ window.CFG = {
   CATCH_CARRY: 0.5,                  // share of the wave's catch credit kept into the next wave
   // spawn order: each entry unlocks one step of the cap, one at a time.
   // New bug types are introduced by the biggest bug cap reached in the run, not by the wave number.
-  INTRO_CAP: { fly: 5, bee: 8, beetle: 12, grasshopper: 16 },
+  INTRO_CAP: { fly: 5, beetle: 8, bee: 12, grasshopper: 16 },
   // buffs (unlocked / upgraded with money)
   BUFF_MAX_LEVEL: 5,
   BUFF_COST: [15, 30, 55, 90, 140],   // cost to reach the next level (index = current level)
@@ -102,11 +102,11 @@ window.CFG = {
     moth:       { tier: 1, speed: 36, r: 16, pts: 4,  archetype: 'drifter' },
     fly:        { tier: 2, speed: 48, r: 14, pts: 5,  archetype: 'zigzag', turnEvery: 1.3, telegraph: 0.22, turnMin: 20, turnMax: 45 },
     butterfly:  { tier: 1, speed: 48, r: 15, pts: 4,  archetype: 'floater' },
-    bee:        { tier: 4, speed: 126, r: 14, pts: 8,  archetype: 'orbiter', orbitMin: 58, orbitMax: 95 },
+    bee:        { tier: 4, speed: 101, r: 14, pts: 8,  archetype: 'orbiter', orbitMin: 58, orbitMax: 95 },
     beetle:     { tier: 3, speed: 40, r: 18, pts: 6, archetype: 'tank', bounce: true, armorClosed: 2.5, armorOpen: 4.5, armorWarn: 1.0 },
     // meadow-only cast
     grasshopper: { tier: 5, speed: 22, dash: 240, r: 15, pts: 10, archetype: 'dasher', hover: 0.32, dashTime: 1.1, telegraph: 0.28 },
-    stick:      { tier: 3, speed: 26, r: 24, pts: 6, archetype: 'drifter' },
+    stick:      { tier: 3, speed: 26, r: 14, pts: 6, archetype: 'drifter' },
     // night-only cast
     cricket:    { tier: 2, speed: 46, r: 14, pts: 5,  archetype: 'hopper', hopTime: 0.28, restTime: 0.55 },
     ghostmoth:  { tier: 4, speed: 49, r: 15, pts: 8,  archetype: 'phaser', phaseOn: 1.5, phaseOff: 4.0 },

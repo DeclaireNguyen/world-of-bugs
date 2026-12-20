@@ -367,13 +367,14 @@ function updateBug(b, dt) {
       break;
     }
     case 'orbiter': {
-      b.ang += (t.speed * sm) / b.R * dt;
+      // figure-8: a Lissajous curve (1:2), paced by speed so it flies at a steady pace
+      b.ang += (t.speed * sm) / (b.R * 1.6) * dt;
       b.orbT += dt;
       b.ax += Math.cos(b.orbT * 0.5) * 14 * dt;
       b.ay += Math.sin(b.orbT * 0.4) * 14 * dt;
-      clampAnchor(b, b.R, b.R);
-      b.x = b.ax + Math.cos(b.ang) * b.R;
-      b.y = b.ay + Math.sin(b.ang) * b.R;
+      clampAnchor(b, b.R, b.R * 0.7);
+      b.x = b.ax + Math.sin(b.ang) * b.R;
+      b.y = b.ay + Math.sin(b.ang * 2) * b.R * 0.6;
       break;
     }
     case 'zigzag': {

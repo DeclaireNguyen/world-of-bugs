@@ -172,7 +172,7 @@ Mỗi bọ thường có **1/10000 cơ hội (`SHINY_ODDS`) là biến thể shi
 | moth | 36 | 16 | 4 | `drifter` | lang thang, hướng trôi chậm theo sine |
 | butterfly | 48 | 15 | 4 | `floater` | quỹ đạo Lissajous quanh một điểm neo trôi |
 | fly | 48 | 14 | 5 | `zigzag` | chạy thẳng theo chu kỳ, rồi rẽ; hai hướng chỉ chênh 20–45°, đổi hướng mỗi 1.3 s; telegraph 0.22 s trước khi rẽ |
-| bee | 126 | 14 | 8 | `orbiter` | bay vòng quanh điểm neo di chuyển; bán kính quỹ đạo 58–95 (rộng và ngẫu nhiên hơn) |
+| bee | 101 | 14 | 8 | `orbiter` | bay theo quỹ đạo hình số 8 (Lissajous 1:2) quanh điểm neo di chuyển; biên ngang 58–95 |
 | beetle | 40 | 18 | 6 | `tank` (mai giáp) | nảy tường, tốc độ không đổi khi đóng mai; mai mở 4.5 s thì bắt được, đóng 2.5 s thì **lưới dội ra**; báo trước 1 s |
 | grasshopper | hover 22 / dash 240 | 15 | 10 | `dasher` | lượn 0.32 s, ngắm 0.28 s (có vạch telegraph), lao 1.1 s rồi nảy (xa gấp đôi); chân sau dài gấp khúc |
 | coin | 105 | 15 | 0 | `evader` | nảy tường, sống 9 s, cho 3–6 tiền |
@@ -252,8 +252,8 @@ Bọ mới mở khoá theo **cap bọ lớn nhất đã đạt trong ván** (`ca
 |---|---|
 | moth, butterfly | (có sẵn) |
 | fly | 5 (`INTRO_CAP.fly`) |
-| bee | 8 |
-| beetle | 12 |
+| bee | 12 |
+| beetle | 8 |
 | grasshopper | 16 |
 
 Map tối dùng roster thay thế: fly → cricket, bee → ghostmoth, grasshopper → spider (cùng ngưỡng cap).
@@ -275,7 +275,7 @@ Cap chỉ tăng **từng bước một** theo số bọ đã bắt, nên mỗi l
 |---|---|---|
 | `WAVE_SECONDS` | 20 s | Mỗi wave dài 20 giây (có âm chuông) |
 | `SPAWN_BASE` | 2.4 s | Khoảng cách spawn khi cap = 2 (giới hạn theo cap) |
-| `SPAWN_CAP_EXP` | 0.62 | Số mũ: spawn tỉ lệ thuận với cap nhưng dưới tuyến tính |
+| `SPAWN_CAP_EXP` | 0.5 | Số mũ: spawn tỉ lệ thuận với cap nhưng dưới tuyến tính |
 | `SPAWN_MIN` | 0.50 s | Sàn của cả hai giới hạn |
 | `SPAWN_MIN_START` | 1.60 s | Giới hạn thời gian lúc bắt đầu |
 | `SPAWN_MIN_RAMP` | 0.020 | Giới hạn thời gian giảm dần mỗi giây sống |
@@ -290,7 +290,7 @@ Cap chỉ tăng **từng bước một** theo số bọ đã bắt, nên mỗi l
 target        = 2 + 0.5 × (wave − 1)                // chỉ dùng cho hiển thị
 spawnInterval = max( timeLimit, capLimit )
 timeLimit     = max(0.50, 1.60 − 0.020 × giây_đã_sống)
-capLimit      = 2.4 × (2 / cap) ^ 0.62
+capLimit      = 2.4 × (2 / cap) ^ 0.5
 cap           = 2 + số_bậc_lớn_nhất_sao_cho step × n(n+1)/2 ≤ tổng_bọ_đã_bắt   // mỗi bậc +1 con
 speedMult     = min(1.9, 1 + 0.035 × (wave−1) + 0.0004 × score)
 ```
@@ -300,11 +300,11 @@ nên tốc độ nới cap ổn định. Wave chỉ còn là đồng hồ: nó �
 `CATCH_CARRY` (50%) số bọ đã bắt giữ lại khi sang wave mới.
 
 **Hai giới hạn spawn là AND, không phải OR** — khoảng cách spawn lấy cái **chậm hơn** của hai cái:
-- *Giới hạn theo cap*: cap càng lớn thì bọ càng được lấp nhanh, nhưng dưới tuyến tính (số mũ 0.62).
+- *Giới hạn theo cap*: cap càng lớn thì bọ càng được lấp nhanh, nhưng dưới tuyến tính (số mũ 0.5).
 - *Giới hạn theo thời gian*: bắt đầu ở 1.60 s, giảm 0.020 mỗi giây, chạm đáy 0.50 s sau ~55 s.
 
 Vì cap tăng rất nhanh, giới hạn thời gian chính là thứ giữ đầu game thưa thớt: ở 0 s, dù cap đã cao thì spawn vẫn cách 1.60 s.
-Ví dụ: t=0 s → 1.60 s; t=30 s → 1.00 s; t=60 s trở đi: cap 8 → 1.02 s, cap 12 → 0.79 s, cap 16 → 0.66 s, cap 24 → 0.51 s.
+Ví dụ: t=0 s → 1.60 s; t=30 s → 1.00 s; t=60 s trở đi: cap 8 → 1.20 s, cap 12 → 0.98 s, cap 16 → 0.85 s, cap 24 → 0.69 s.
 
 Bọ spawn thành cụm ở một vị trí ngẫu nhiên trong sân, không quá cap.
 
