@@ -175,7 +175,7 @@ Mỗi bọ thường có **1/10000 cơ hội (`SHINY_ODDS`) là biến thể shi
 | fly | 48 | 14 | 5 | `zigzag` | chạy thẳng theo chu kỳ, rồi rẽ; hai hướng chỉ chênh 20–45°, đổi hướng mỗi 1.3 s; telegraph 0.22 s trước khi rẽ |
 | bee | 101 | 14 | 8 | `orbiter` | bay theo quỹ đạo hình số 8 (Lissajous 1:2) quanh điểm neo di chuyển; biên ngang 58–95 |
 | beetle | 40 | 18 | 6 | `tank` (mai giáp) | nảy tường, tốc độ không đổi khi đóng mai; mai mở 4.5 s thì bắt được, đóng 2.5 s thì **lưới dội ra**; báo trước 1 s |
-| grasshopper | hover 22 / dash 240 | 15 | 10 | `dasher` | lượn 0.32 s, ngắm 0.28 s (có vạch telegraph), lao 1.1 s rồi nảy (xa gấp đôi); chân sau dài gấp khúc |
+| grasshopper | hover 11 / dash 240 | 15 | 10 | `dasher` | lượn 0.32 s, ngắm 0.28 s (có vạch telegraph), lao 1.1 s rồi nảy (xa gấp đôi); chân sau dài gấp khúc |
 | coin | 105 | 15 | 0 | `evader` | nảy tường, sống 9 s, cho 3–6 tiền |
 | buff_rapid | 140 | 14 | 0 | `evader` | buff giảm độ trễ lưới |
 | buff_wide | 126 | 14 | 0 | `evader` | buff tăng max cỡ lưới |

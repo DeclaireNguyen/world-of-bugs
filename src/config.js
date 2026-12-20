@@ -106,7 +106,7 @@ window.CFG = {
     bee:        { tier: 4, speed: 101, r: 14, pts: 8,  archetype: 'orbiter', orbitMin: 58, orbitMax: 95 },
     beetle:     { tier: 3, speed: 40, r: 18, pts: 6, archetype: 'tank', bounce: true, armorClosed: 2.5, armorOpen: 4.5, armorWarn: 1.0 },
     // meadow-only cast
-    grasshopper: { tier: 5, speed: 22, dash: 240, r: 15, pts: 10, archetype: 'dasher', hover: 0.32, dashTime: 1.1, telegraph: 0.28 },
+    grasshopper: { tier: 5, speed: 11, dash: 240, r: 15, pts: 10, archetype: 'dasher', hover: 0.32, dashTime: 1.1, telegraph: 0.28 },
     stick:      { tier: 3, speed: 26, r: 14, pts: 6, archetype: 'drifter' },
     // night-only cast
     cricket:    { tier: 2, speed: 46, r: 14, pts: 5,  archetype: 'hopper', hopTime: 0.28, restTime: 0.55 },
