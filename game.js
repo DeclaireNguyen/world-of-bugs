@@ -1120,8 +1120,10 @@ function drawBug(b) {
       // and the hindwing trails the forewing by a phase offset
       const wc = b.vc ? b.vc.wing : '#f4f6f2';
       ctx.fillStyle = wc;
-      const fw = Math.abs(Math.sin(b.flap));
-      const hw = Math.abs(Math.sin(b.flap - 0.8));
+      // slow, shallow flap for the butterfly - a wide fast cycle reads as jitter
+      const fl = b.flap * 0.5;
+      const fw = 0.62 + 0.38 * Math.abs(Math.sin(fl));
+      const hw = 0.62 + 0.38 * Math.abs(Math.sin(fl - 0.6));
       for (const side of [-1, 1]) {
         // forewing
         ctx.save();
