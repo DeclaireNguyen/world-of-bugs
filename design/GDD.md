@@ -133,8 +133,8 @@ Chỉ có con số hiển thị ở HUD và highscore là số bọ.
 | Thông số | Giá trị |
 |---|---|
 | Bắt đầu | `ENERGY_START` = 80 (0.8 thanh), bị kẹp theo trần hiện tại |
-| Trần lúc đầu | `ENERGY_MAX_START` = 99, mỗi giây +0.3 tới `ENERGY_MAX` = 400 (4 thanh) |
-| Hao cơ bản | `DRAIN_BASE` = 2.0 / giây |
+| Trần lúc đầu | `ENERGY_MAX_START` = 50, mỗi giây +0.3 tới `ENERGY_MAX` = 400 (4 thanh) |
+| Hao cơ bản | `DRAIN_BASE` = 2.5 / giây |
 | Gia tốc hao | `DRAIN_RAMP` = 0.025 / giây cho mỗi giây sống |
 | Hao theo số bắt | `DRAIN_PER_CATCH` = 0.01 — cứ 100 bọ bắt được thì +1/s |
 | Hồi khi bắt bọ thường | **đúng bằng tổng điểm bọ × multi multiplier** (moth/butterfly 4, fly 6, bee 8, beetle 12, grasshopper/spider 20...) |
@@ -263,8 +263,8 @@ Cap chỉ tăng **từng bước một** theo số bọ đã bắt, nên mỗi l
 | `SPAWN_BASE` | 2.4 s | Khoảng cách spawn khi cap = 2 (giới hạn theo cap) |
 | `SPAWN_CAP_EXP` | 0.55 | Số mũ: spawn tỉ lệ thuận với cap nhưng dưới tuyến tính |
 | `SPAWN_MIN` | 0.50 s | Sàn của cả hai giới hạn |
-| `SPAWN_MIN_START` | 2.3 s | Giới hạn thời gian lúc bắt đầu |
-| `SPAWN_MIN_RAMP` | 0.015 | Giới hạn thời gian giảm dần mỗi giây sống |
+| `SPAWN_MIN_START` | 2.0 s | Giới hạn thời gian lúc bắt đầu |
+| `SPAWN_MIN_RAMP` | 0.010 | Giới hạn thời gian giảm dần mỗi giây sống |
 | `BUG_CAP_BASE` | 2 | Cap khởi điểm |
 | `BUG_CAP_STEP` | 1 | Mỗi bậc cap đắt dần: +1 con (tổng 1) → +2 (tổng 3) → +3 (tổng 6)… cap 2 → 3 → 4 → 5; map tối 1.2 |
 | `BUG_CAP_MAX` | 24 | Trần |
@@ -275,7 +275,7 @@ Cap chỉ tăng **từng bước một** theo số bọ đã bắt, nên mỗi l
 ```
 target        = 2 + 0.5 × (wave − 1)                // chỉ dùng cho hiển thị
 spawnInterval = max( timeLimit, capLimit )
-timeLimit     = max(0.50, 2.3 − 0.015 × giây_đã_sống)
+timeLimit     = max(0.50, 2.0 − 0.010 × giây_đã_sống)
 capLimit      = 2.4 × (2 / cap) ^ 0.55
 cap           = 2 + số_bậc_lớn_nhất_sao_cho step × n(n+1)/2 ≤ tổng_bọ_đã_bắt   // mỗi bậc +1 con
 speedMult     = min(1.9, 1 + 0.035 × (wave−1) + 0.0004 × score)
@@ -287,10 +287,10 @@ nên tốc độ nới cap ổn định. Wave chỉ còn là đồng hồ: nó �
 
 **Hai giới hạn spawn là AND, không phải OR** — khoảng cách spawn lấy cái **chậm hơn** của hai cái:
 - *Giới hạn theo cap*: cap càng lớn thì bọ càng được lấp nhanh, nhưng dưới tuyến tính (số mũ 0.55).
-- *Giới hạn theo thời gian*: bắt đầu ở 2.3 s, giảm 0.015 mỗi giây, chạm đáy 0.50 s sau ~120 s.
+- *Giới hạn theo thời gian*: bắt đầu ở 2.0 s, giảm 0.010 mỗi giây, chạm đáy 0.50 s sau ~150 s.
 
-Vì cap tăng rất nhanh, giới hạn thời gian chính là thứ giữ đầu game thưa thớt: ở 0 s, dù cap đã cao thì spawn vẫn cách 2.3 s.
-Ví dụ: t=0 s → 2.3 s; t=60 s → 1.40 s; t=120 s trở đi: cap 8 → 1.12 s, cap 12 → 0.90 s, cap 16 → 0.77 s, cap 24 → 0.62 s.
+Vì cap tăng rất nhanh, giới hạn thời gian chính là thứ giữ đầu game thưa thớt: ở 0 s, dù cap đã cao thì spawn vẫn cách 2.0 s.
+Ví dụ: t=0 s → 2.0 s; t=60 s → 1.40 s; t=150 s trở đi: cap 8 → 1.12 s, cap 12 → 0.90 s, cap 16 → 0.77 s, cap 24 → 0.62 s.
 
 Bọ spawn thành cụm ở một vị trí ngẫu nhiên trong sân, không quá cap.
 
