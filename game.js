@@ -469,7 +469,7 @@ function updateBug(b, dt) {
       if (b.phHidden && b.phT >= t.phaseOff) { b.phHidden = false; b.phT = 0; }
       else if (!b.phHidden && b.phT >= t.phaseOn) { b.phHidden = true; b.phT = 0; }
       // smooth fade instead of a hard cut
-      const visTarget = b.phHidden ? 0.07 : 1;
+      const visTarget = b.phHidden ? 0.03 : 1;
       b.phVis += (visTarget - b.phVis) * Math.min(1, dt * 3.5);
       b.pAng += dt * 0.9;
       b.pR += Math.sin(b.pAng * 1.7) * 8 * dt;

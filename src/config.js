@@ -109,7 +109,7 @@ window.CFG = {
     stick:      { speed: 26, r: 24, pts: 12, archetype: 'drifter' },
     // night-only cast
     cricket:    { speed: 46, r: 14, pts: 6,  archetype: 'hopper', hopTime: 0.28, restTime: 0.55 },
-    ghostmoth:  { speed: 58, r: 15, pts: 8,  archetype: 'phaser', phaseOn: 1.5, phaseOff: 1.1 },
+    ghostmoth:  { speed: 58, r: 15, pts: 8,  archetype: 'phaser', phaseOn: 1.0, phaseOff: 4.0 },
     spider:     { speed: 40, r: 15, pts: 20, archetype: 'swinger' },
     coin:       { speed: 105, r: 15, pts: 0,  archetype: 'evader' },
     buff_rapid: { speed: 140, r: 14, pts: 0,  archetype: 'evader', buff: 'rapid' },

@@ -206,7 +206,7 @@ Mỗi map có cast riêng (roster đổi vài con). Thứ tự dưới đây the
 
    | Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
    |---|---|---|---|---|---|
-   | ghostmoth | 58 | 15 | 8 | `phaser` | hiện 1.5 s rồi **mờ gần như tàng hình** 1.1 s (còn ~7% độ hiện, fade mượt); vẫn bắt được |
+   | ghostmoth | 58 | 15 | 8 | `phaser` | hiện 1 s rồi **mờ gần như tàng hình** 4 s (còn ~3% độ hiện, fade mượt); vẫn bắt được |
 4. **beetle** (cap ≥ 12) — giữ nguyên, nhanh hơn 30%
 5. **spider** (cap ≥ 16) — thay grasshopper
 
@@ -240,7 +240,7 @@ Tốc độ thực tế = `speed × speedMult`.
 - **dasher** (`grasshopper`): chu kỳ hover → ngắm → lao. Vạch ngắm hiện trước khi lao.
 - **drifter** (`stick`): bay lượn chậm, hướng hơi lắc nhẹ. Thân là vài que cùng màu với sân nên gần như khó thấy.
 - **hopper** (`cricket`): nhảy thẳng một quãng rồi đứng yên một nhịp, lặp lại. Khe bắt là lúc nó đứng yên.
-- **phaser** (`ghostmoth`): hiện rồi fade xuống gần như tàng hình (~7%) theo chu kỳ cố định, fade mượt chứ không cắt đột ngột; cánh và râu cũng mờ theo. Lúc tàng hình vẫn bắt được (gần như không thấy nhưng vẫn trúng nếu đoán đúng vị trí). Quỹ đạo trôi mượt, dễ đoán.
+- **phaser** (`ghostmoth`): hiện 1 s rồi fade xuống gần như tàng hình (~3%) trong 4 s theo chu kỳ cố định, fade mượt chứ không cắt đột ngột; cánh và râu cũng mờ theo. Lúc tàng hình vẫn bắt được (gần như không thấy nhưng vẫn trúng nếu đoán đúng vị trí). Quỹ đạo trôi mượt, dễ đoán.
 - **swinger** (`spider`): treo trên tơ từ đỉnh sân, chỉ di chuyển lên xuống theo dây; độ sâu mỗi lần thả là ngẫu nhiên (45–95% chiều cao sân), giữ ở dưới 1.35 s rồi rút lên và thả xuống chỗ khác.
 - **evader** (`coin` và các bọ buff): bay thẳng nhanh, nảy tường tất định.
   **Cố ý không né lưới** — nếu né thì người chơi có cảm giác bị chơi bẩn; khó là do tốc độ, không do gian lận.
