@@ -166,7 +166,11 @@ hao mỗi giây = 0.031 + 0.00026 × (số giây đã sống)
 
 ## 6. Bọ
 
-Mỗi bọ thường có **1/10000 cơ hội (`SHINY_ODDS`) là biến thể shiny**: có quầng vàng nhấp nháy và tinh thể xoay quanh. Bắt được bọ shiny **đầy thanh sinh mệnh ngay lập tức** và hiện chữ `SHINY!`. Bọ tiền và bọ buff không bao giờ shiny.
+Mỗi bọ thường có hai biến thể hiếm (roll độc lập theo thứ tự prismatic trước):
+- **shiny** — 1/1000 (`SHINY_ODDS`): quầng vàng nhấp nháy, tinh thể xoay quanh.
+- **prismatic** — 1/10000 (`PRISMATIC_ODDS`): hiếm hơn 10 lần, quầng cầu vồng và tinh thể xanh ngọc.
+
+Bắt được bọ biến thể **đầy thanh sinh mệnh ngay lập tức**, hiện `SHINY!` / `PRISMATIC!`. Album đánh dấu ★ cho shiny và ◆ cho prismatic. Bọ tiền và bọ buff không bao giờ có biến thể.
 
 | Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
 |---|---|---|---|---|---|
@@ -314,6 +318,8 @@ Bọ spawn thành cụm ở một vị trí ngẫu nhiên trong sân, không qu�
 
 ## 8. Bọ đặc biệt
 
+> **Tạm thời tắt toàn bộ buff** (`BUFFS_ENABLED: false` trong `src/config.js`): bọ buff không spawn, shop buff ẩn khỏi menu, hiệu ứng buff không kích hoạt. Bật lại bằng cách đổi cờ này thành `true`. Phần dưới mô tả trạng thái khi bật.
+
 Bọ đặc biệt dùng **hai bộ đếm riêng, độc lập**, nên việc spawn bọ này không làm trễ bọ kia:
 
 - **Bọ tiền** (`coinT`): con đầu sau **6 s**, con thứ hai sau **8 s** nữa, sau đó ngẫu nhiên **10–15 s**.
@@ -325,12 +331,12 @@ Bọ đặc biệt dùng **hai bộ đếm riêng, độc lập**, nên việc s
 
 ### Bọ tiền
 - Tốc độ 105, nảy tường, **sống 9 s** (`COIN_LIFE`) rồi biến mất.
-- Bắt được: +3–6 tiền (`COIN_MIN`–`COIN_MAX`) và +0.09 sinh mệnh.
+- Bắt được: +3–6 tiền (`COIN_MIN`–`COIN_MAX`) và +10% trần thanh sinh mệnh.
 
 ### Bọ buff
 - Tốc độ 126–154 (nhanh nhất trong game), **sống 9 s** (`BUFF_LIFE`), có vòng đời hiển thị quanh thân.
 - Màu thân theo buff mà nó cho.
-- Bắt được: kích hoạt buff tương ứng +0.32 sinh mệnh.
+- Bắt được: kích hoạt buff tương ứng +10% trần thanh sinh mệnh.
 
 ---
 
@@ -391,7 +397,7 @@ Tiền chỉ được cộng vào ví khi ván kết thúc (cả tiền trong v�
 | `netdrop_mute` | `1` nếu tắt âm |
 | `netdrop_played` | đã chơi lần nào chưa (để tắt gợi ý) |
 | `netdrop_map` | map đang chọn (`meadow` / `night`) |
-| `netdrop_album` | JSON album: theo map, mỗi loại bọ đã bắt (số lần, từng bắt shiny chưa) |
+| `netdrop_album` | JSON album: theo map, mỗi loại bọ đã bắt (số lần, từng bắt shiny / prismatic chưa) |
 
 ---
 
@@ -426,6 +432,6 @@ Tiền chỉ được cộng vào ví khi ván kết thúc (cả tiền trong v�
 | `play` | Ván chơi |
 | `over` | **Cùng một menu** với `title` (`drawMenu`), chỉ khác: icon replay thay tam giác play, và hiện điểm ván vừa chơi + tiền nhận được + huy chương; highscore sáng lên khi lập kỷ lục |
 | `shop` | Danh sách buff, giá, level pip; quay về màn hình đã mở nó |
-| `album` | Lưới mọi loại bọ theo từng map: đã bắt thì vẽ đúng hình (kèm số lần, dấu shiny), chưa bắt thì là bóng đen `?`; tab ở trên đổi map |
+| `album` | Lưới mọi loại bọ theo từng map: đã bắt thì vẽ đúng hình (kèm số lần, ★ shiny / ◆ prismatic), chưa bắt thì là bóng đen `?`; tab ở trên đổi map |
 
 `G.shopFrom` ghi nhớ shop được mở từ `title` hay `over` để nút quay lại đúng chỗ.

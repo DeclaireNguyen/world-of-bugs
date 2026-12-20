@@ -103,6 +103,7 @@ const wallet = {
   level(id) { return this.levels[id] | 0; },
   save() { store.set('netdrop_money', this.money); store.set('netdrop_buffs', JSON.stringify(this.levels)); },
   buy(id) {
+    if (!CFG.BUFFS_ENABLED) return false;
     const lv = this.level(id);
     if (lv >= CFG.BUFF_MAX_LEVEL) return false;
     const cost = CFG.BUFF_COST[lv];
@@ -602,6 +603,7 @@ function releaseNet() {
 }
 
 function applyBuff(id) {
+  if (!CFG.BUFFS_ENABLED) return;
   const lv = wallet.level(id);
   const dur = CFG.BUFF_DURATION + CFG.BUFF_DURATION_PER_LEVEL * Math.max(0, lv - 1);
   G.buffs[id] = Math.max(G.buffs[id] || 0, dur);
@@ -647,7 +649,7 @@ function judge(n) {
       } else {
         sum += b.pts;
         hits.push({ x: b.x, y: b.y, pts: b.pts, variant: b.variant });
-        if (b.variant) variantCaught = b.variant;
+        if (b.variant && (!variantCaught || b.variant === 'prismatic')) variantCaught = b.variant;
         burst(b.x, b.y, C.great, 12);
       }
     } else if (Math.hypot(Math.max(0, ex), Math.max(0, ey)) <= CFG.NEAR_MISS_MARGIN) {
@@ -787,14 +789,16 @@ function updateSpawn(dt) {
     G.coinN = (G.coinN || 0) + 1;
     G.coinT = G.coinN === 1 ? CFG.COIN_SPAWN_SECOND : rand(CFG.COIN_SPAWN_MIN, CFG.COIN_SPAWN_MAX);
   }
-  G.buffT -= dt;
-  if (G.buffT <= 0) {
-    const unlocked = G.capSeen > CFG.BUFF_EARLY_CAP ? BUFFS.filter(x => wallet.level(x.id) > 0) : [];
-    if (unlocked.length > 0) {
-      const pickB = unlocked[(Math.random() * unlocked.length) | 0];
-      spawnBug('buff_' + pickB.id, rand(F.l + 80, F.r - 80), rand(F.t + 80, F.b - 80));
+  if (CFG.BUFFS_ENABLED) {
+    G.buffT -= dt;
+    if (G.buffT <= 0) {
+      const unlocked = G.capSeen > CFG.BUFF_EARLY_CAP ? BUFFS.filter(x => wallet.level(x.id) > 0) : [];
+      if (unlocked.length > 0) {
+        const pickB = unlocked[(Math.random() * unlocked.length) | 0];
+        spawnBug('buff_' + pickB.id, rand(F.l + 80, F.r - 80), rand(F.t + 80, F.b - 80));
+      }
+      G.buffT = rand(CFG.BUFF_SPAWN_MIN, CFG.BUFF_SPAWN_MAX);
     }
-    G.buffT = rand(CFG.BUFF_SPAWN_MIN, CFG.BUFF_SPAWN_MAX);
   }
 }
 
@@ -1110,20 +1114,32 @@ function drawBug(b) {
       ctx.fillStyle = b.vc ? b.vc.accent : '#8a7f5f';
       ctx.beginPath(); ctx.ellipse(2, 0, b.r * 0.45, b.r * 0.28, 0, 0, TAU); ctx.fill();
       break;
-    case 'butterfly':
-      drawWings(b, flap, b.vc ? b.vc.wing : '#f4f6f2');
+    case 'butterfly': {
+      // four wings, upper pair larger, anchored to the body
+      const wc = b.vc ? b.vc.wing : '#f4f6f2';
+      ctx.fillStyle = wc;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.rotate(side * flap * 0.45);
+        ctx.beginPath(); ctx.ellipse(b.r * 0.15, side * b.r * 0.5, b.r * 0.62, b.r * 0.46, side * 0.25, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-b.r * 0.25, side * b.r * 0.42, b.r * 0.45, b.r * 0.34, -side * 0.3, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+      // body along the heading
       ctx.fillStyle = b.vc ? b.vc.body : '#3a3a2f';
-      ctx.beginPath(); ctx.ellipse(0, 0, b.r * 0.28, b.r * 0.14, 0, 0, TAU); ctx.fill();
-      // antennae: thin lines from the body out to the tips, so they stay attached
-      ctx.strokeStyle = b.vc ? b.vc.body : '#3a3a2f'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.ellipse(-b.r * 0.05, 0, b.r * 0.34, b.r * 0.13, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(b.r * 0.28, 0, b.r * 0.12, 0, TAU); ctx.fill();
+      // antennae: thin lines growing from the head, curving forward - always attached to the body
+      ctx.strokeStyle = b.vc ? b.vc.body : '#3a3a2f'; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
       for (const side of [-1, 1]) {
         ctx.beginPath();
-        ctx.moveTo(-2, side * b.r * 0.12);
-        ctx.quadraticCurveTo(-b.r * 0.1, side * b.r * 0.38, -2, side * b.r * 0.55);
+        ctx.moveTo(b.r * 0.34, side * b.r * 0.04);
+        ctx.quadraticCurveTo(b.r * 0.62, side * b.r * 0.28, b.r * 0.88, side * b.r * 0.38);
         ctx.stroke();
-        ctx.beginPath(); ctx.arc(-2, side * b.r * 0.55, b.r * 0.09, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(b.r * 0.88, side * b.r * 0.38, b.r * 0.07, 0, TAU); ctx.fill();
       }
       break;
+    }
     case 'fly':
       drawWings(b, flap, '#dfe8ef', '#dfe8ef');
       ctx.fillStyle = '#8d939b';
@@ -1796,12 +1812,14 @@ function drawMenu() {
   ctx.font = '800 24px system-ui, -apple-system, Segoe UI, sans-serif';
   ctx.fillText(String(wallet.money), CFG.BASE_W / 2 - 22, rowY + 1);
 
-  // album button (left of centre) + shop button (right of centre)
-  const abX = CFG.BASE_W / 2 - 120, shX = CFG.BASE_W / 2 + 120;
+  // album button (left of centre) + shop button (right of centre, hidden while buffs are off)
+  const abX = CFG.BUFFS_ENABLED ? CFG.BASE_W / 2 - 120 : CFG.BASE_W / 2, shX = CFG.BASE_W / 2 + 120;
   drawAlbumButton(abX, rowY);
   G.titleRects.push({ x: abX - 66, y: rowY - 20, w: 132, h: 40, act: 'album' });
-  drawShopButton(shX, rowY);
-  G.titleRects.push({ x: shX - 66, y: rowY - 20, w: 132, h: 40, act: 'shop' });
+  if (CFG.BUFFS_ENABLED) {
+    drawShopButton(shX, rowY);
+    G.titleRects.push({ x: shX - 66, y: rowY - 20, w: 132, h: 40, act: 'shop' });
+  }
 
   drawSpeaker(CFG.BASE_W - 52, 40);
   ctx.globalAlpha = 1;
@@ -1856,7 +1874,7 @@ function drawAlbum() {
   });
 
   // grid of every known bug on this map
-  const keys = Object.keys(CFG.BUGS).filter(k => k !== 'coin');
+  const keys = Object.keys(CFG.BUGS).filter(k => k !== 'coin' && !CFG.BUGS[k].buff);
   const cols = 6, cw = 132, ch = 118;
   const gridW = cols * cw;
   const gx0 = (CFG.BASE_W - gridW) / 2 + cw / 2;
@@ -1935,7 +1953,7 @@ function drawShopButton(x, y) {
   ctx.beginPath(); ctx.arc(0, 5, 1.8, 0, TAU); ctx.fill();
   ctx.beginPath(); ctx.arc(6, 5, 1.8, 0, TAU); ctx.fill();
   // badge if something is affordable
-  const afford = BUFFS.some(b => wallet.level(b.id) < CFG.BUFF_MAX_LEVEL && wallet.money >= CFG.BUFF_COST[wallet.level(b.id)]);
+  const afford = CFG.BUFFS_ENABLED && BUFFS.some(b => wallet.level(b.id) < CFG.BUFF_MAX_LEVEL && wallet.money >= CFG.BUFF_COST[wallet.level(b.id)]);
   if (afford) {
     ctx.fillStyle = C.good;
     ctx.beginPath(); ctx.arc(58, -14, 7, 0, TAU); ctx.fill();
