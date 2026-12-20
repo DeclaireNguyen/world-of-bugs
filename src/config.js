@@ -27,7 +27,7 @@ window.CFG = {
   // so the bar can hold up to 2.0 bars worth = 200.
   ENERGY_START: 80, ENERGY_MAX: 400,
   ENERGY_MAX_START: 99, ENERGY_MAX_GROWTH: 0.3,  // the bar's ceiling starts low and grows to ENERGY_MAX
-  DRAIN_BASE: 2.5, DRAIN_RAMP: 0.5,
+  DRAIN_BASE: 2.5, DRAIN_RAMP: 0.035,
   ENERGY_PICKUP_FRAC: 0.10,           // coin / buff bugs: a flat 10% of the bar
   MISS_PENALTY_FRAC: 0.10,            // energy lost on an empty drop = 10% of the bar's current maximum
 
@@ -97,20 +97,20 @@ window.CFG = {
     },
   ],
 
-  // bugs: speed u/s, r, pts
+  // bugs: speed u/s, r, pts. tier groups them by how hard they are (1 = easiest).
   BUGS: {
-    moth:       { speed: 36, r: 16, pts: 4,  archetype: 'drifter' },
-    fly:        { speed: 48, r: 14, pts: 6,  archetype: 'zigzag', turnEvery: 1.3, telegraph: 0.22, turnMin: 20, turnMax: 45 },
-    butterfly:  { speed: 48, r: 15, pts: 4,  archetype: 'floater' },
-    bee:        { speed: 90, r: 14, pts: 8,  archetype: 'orbiter', orbitMin: 58, orbitMax: 95 },
-    beetle:     { speed: 40, r: 18, pts: 12, archetype: 'tank', bounce: true, armorClosed: 2.0, armorOpen: 5.0, armorWarn: 0.5, closedSlow: 0.45 },
+    moth:       { tier: 1, speed: 36, r: 16, pts: 4,  archetype: 'drifter' },
+    fly:        { tier: 2, speed: 48, r: 14, pts: 5,  archetype: 'zigzag', turnEvery: 1.3, telegraph: 0.22, turnMin: 20, turnMax: 45 },
+    butterfly:  { tier: 1, speed: 48, r: 15, pts: 4,  archetype: 'floater' },
+    bee:        { tier: 4, speed: 126, r: 14, pts: 8,  archetype: 'orbiter', orbitMin: 58, orbitMax: 95 },
+    beetle:     { tier: 3, speed: 40, r: 18, pts: 6, archetype: 'tank', bounce: true, armorClosed: 2.5, armorOpen: 4.5, armorWarn: 1.0 },
     // meadow-only cast
-    grasshopper: { speed: 22, dash: 240, r: 15, pts: 20, archetype: 'dasher', hover: 0.32, dashTime: 0.55, telegraph: 0.14 },
-    stick:      { speed: 26, r: 24, pts: 12, archetype: 'drifter' },
+    grasshopper: { tier: 5, speed: 22, dash: 240, r: 15, pts: 10, archetype: 'dasher', hover: 0.32, dashTime: 1.1, telegraph: 0.28 },
+    stick:      { tier: 3, speed: 26, r: 24, pts: 6, archetype: 'drifter' },
     // night-only cast
-    cricket:    { speed: 46, r: 14, pts: 6,  archetype: 'hopper', hopTime: 0.28, restTime: 0.55 },
-    ghostmoth:  { speed: 49, r: 15, pts: 8,  archetype: 'phaser', phaseOn: 1.5, phaseOff: 4.0 },
-    spider:     { speed: 40, r: 15, pts: 20, archetype: 'swinger' },
+    cricket:    { tier: 2, speed: 46, r: 14, pts: 5,  archetype: 'hopper', hopTime: 0.28, restTime: 0.55 },
+    ghostmoth:  { tier: 4, speed: 49, r: 15, pts: 8,  archetype: 'phaser', phaseOn: 1.5, phaseOff: 4.0 },
+    spider:     { tier: 5, speed: 40, r: 15, pts: 10, archetype: 'swinger' },
     coin:       { speed: 105, r: 15, pts: 0,  archetype: 'evader' },
     buff_rapid: { speed: 140, r: 14, pts: 0,  archetype: 'evader', buff: 'rapid' },
     buff_wide:  { speed: 126, r: 14, pts: 0,  archetype: 'evader', buff: 'wide' },

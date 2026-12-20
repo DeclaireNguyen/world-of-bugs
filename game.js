@@ -393,8 +393,8 @@ function updateBug(b, dt) {
       break;
     }
     case 'tank': {
-      // the shell weighs it down: it crawls while shut, moves normally while open
-      const spd = t.speed * (t.armorClosed && !b.armorOpen ? t.closedSlow : 1);
+      // the shell no longer slows it down; it opens in a telegraphed window
+      const spd = t.speed;
       b.x += Math.cos(b.heading) * spd * sm * dt;
       b.y += Math.sin(b.heading) * spd * sm * dt;
       if (b.x < F.l + b.r) { b.x = F.l + b.r; b.heading = Math.PI - b.heading; }

@@ -135,7 +135,7 @@ Chỉ có con số hiển thị ở HUD và highscore là số bọ.
 | Bắt đầu | `ENERGY_START` = 80 (0.8 thanh), bị kẹp theo trần hiện tại |
 | Trần lúc đầu | `ENERGY_MAX_START` = 99, mỗi giây +0.3 tới `ENERGY_MAX` = 400 (4 thanh) |
 | Hao cơ bản | `DRAIN_BASE` = 2.5 / giây |
-| Gia tốc hao | `DRAIN_RAMP` = 0.5 / giây cho mỗi giây sống |
+| Gia tốc hao | `DRAIN_RAMP` = 0.035 / giây cho mỗi giây sống |
 | Hồi khi bắt bọ thường | **đúng bằng tổng điểm bọ × multi multiplier** (moth/butterfly 4, fly 6, bee 8, beetle 12, grasshopper/spider 20...) |
 | Hồi khi bắt bọ tiền / bọ buff | 10% trần thanh hiện tại (`ENERGY_PICKUP_FRAC`) |
 | Phạt khi thả trượt (không bắt được con nào) | `MISS_PENALTY_FRAC` = 0.10 → mất 10% trần thanh hiện tại |
@@ -171,10 +171,10 @@ Mỗi bọ thường có **1/10000 cơ hội (`SHINY_ODDS`) là biến thể shi
 |---|---|---|---|---|---|
 | moth | 36 | 16 | 4 | `drifter` | lang thang, hướng trôi chậm theo sine |
 | butterfly | 48 | 15 | 4 | `floater` | quỹ đạo Lissajous quanh một điểm neo trôi |
-| fly | 48 | 14 | 6 | `zigzag` | chạy thẳng theo chu kỳ, rồi rẽ; hai hướng chỉ chênh 20–45°, đổi hướng mỗi 1.3 s; telegraph 0.22 s trước khi rẽ |
-| bee | 90 | 14 | 8 | `orbiter` | bay vòng quanh điểm neo di chuyển; bán kính quỹ đạo 58–95 (rộng và ngẫu nhiên hơn) |
-| beetle | 40 (chậm còn 18 khi đóng mai) | 18 | 12 | `tank` (mai giáp) | chậm, nặng, nảy tường; mai mở 5.0 s thì bắt được, đóng 2.0 s thì **lưới dội ra** và nó bò chậm lại; báo trước 0.5 s |
-| grasshopper | hover 22 / dash 240 | 15 | 20 | `dasher` | lượn 0.32 s, ngắm 0.14 s (có vạch telegraph), lao 0.55 s rồi nảy; chân sau dài gấp khúc |
+| fly | 48 | 14 | 5 | `zigzag` | chạy thẳng theo chu kỳ, rồi rẽ; hai hướng chỉ chênh 20–45°, đổi hướng mỗi 1.3 s; telegraph 0.22 s trước khi rẽ |
+| bee | 126 | 14 | 8 | `orbiter` | bay vòng quanh điểm neo di chuyển; bán kính quỹ đạo 58–95 (rộng và ngẫu nhiên hơn) |
+| beetle | 40 | 18 | 6 | `tank` (mai giáp) | nảy tường, tốc độ không đổi khi đóng mai; mai mở 4.5 s thì bắt được, đóng 2.5 s thì **lưới dội ra**; báo trước 1 s |
+| grasshopper | hover 22 / dash 240 | 15 | 10 | `dasher` | lượn 0.32 s, ngắm 0.28 s (có vạch telegraph), lao 1.1 s rồi nảy (xa gấp đôi); chân sau dài gấp khúc |
 | coin | 105 | 15 | 0 | `evader` | nảy tường, sống 9 s, cho 3–6 tiền |
 | buff_rapid | 140 | 14 | 0 | `evader` | buff giảm độ trễ lưới |
 | buff_wide | 126 | 14 | 0 | `evader` | buff tăng max cỡ lưới |
