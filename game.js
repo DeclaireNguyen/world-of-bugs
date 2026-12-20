@@ -302,14 +302,15 @@ function spawnBug(key, x, y) {
       break;
     case 'phaser':
       // ghost moth: visible, then fully gone, on a fixed cycle
-      b.phT = rand(0, 1.5); b.phHidden = false;
+      b.phT = rand(0, 1.5); b.phHidden = false; b.phVis = 1;
       b.ax = x; b.ay = y; b.pAng = rand(0, TAU); b.pR = rand(40, 70);
       break;
     case 'swinger': {
       // spider: hangs from a thread at the top, swings down to bite, then climbs back
       b.sx = clamp(x, F.l + 40, F.r - 40);
       b.thread = rand(60, 120);
-      b.threadMin = 60; b.threadMax = (F.b - F.t) * 0.8;
+      b.threadMin = 60;
+      b.threadMax = (F.b - F.t) * rand(0.45, 0.95);   // how far this drop reaches - random each time
       b.swState = 'descend'; b.swT = 0;
       b.swAng = rand(-0.5, 0.5); b.swDir = Math.random() < 0.5 ? -1 : 1;
       break;
@@ -463,10 +464,13 @@ function updateBug(b, dt) {
       break;
     }
     case 'phaser': {
-      // ghost moth: drifts on a smooth loop; visible, then fully invisible
+      // ghost moth: drifts on a smooth loop; solid, then faded to a barely-there outline
       b.phT += dt;
       if (b.phHidden && b.phT >= t.phaseOff) { b.phHidden = false; b.phT = 0; }
       else if (!b.phHidden && b.phT >= t.phaseOn) { b.phHidden = true; b.phT = 0; }
+      // smooth fade instead of a hard cut
+      const visTarget = b.phHidden ? 0.07 : 1;
+      b.phVis += (visTarget - b.phVis) * Math.min(1, dt * 3.5);
       b.pAng += dt * 0.9;
       b.pR += Math.sin(b.pAng * 1.7) * 8 * dt;
       b.pR = clamp(b.pR, 36, 80);
@@ -484,14 +488,15 @@ function updateBug(b, dt) {
         b.thread += 190 * dt;
         if (b.thread >= b.threadMax) { b.thread = b.threadMax; b.swState = 'sway'; b.swT = 0; }
       } else if (b.swState === 'sway') {
-        // hangs at the bottom for a beat, then climbs back up - no bite
-        if (b.swT > 0.9) { b.swState = 'ascend'; b.swT = 0; }
+        // hangs at the bottom for a beat (1.5x longer than before), then climbs back up
+        if (b.swT > 1.35) { b.swState = 'ascend'; b.swT = 0; }
       } else {
         b.thread -= 260 * dt;
         if (b.thread <= b.threadMin) {
-          // back at the top: re-drop somewhere else
+          // back at the top: re-drop somewhere else, at a new random depth
           b.thread = b.threadMin;
           b.sx = clamp(rand(F.l + 60, F.r - 60), F.l + 40, F.r - 40);
+          b.threadMax = (F.b - F.t) * rand(0.45, 0.95);
           b.swState = 'descend'; b.swT = 0;
         }
       }
@@ -1018,7 +1023,7 @@ function drawWings(b, flap, col1, col2) {
   const wing = (side, len, wid, rot, color, alpha) => {
     ctx.save();
     ctx.rotate(side * flap * rot);
-    ctx.globalAlpha = alpha == null ? 0.92 : alpha;
+    ctx.globalAlpha *= alpha == null ? 0.92 : alpha;
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.ellipse(-2, side * b.r * 0.6, len, wid, side * 0.35, 0, TAU);
@@ -1033,13 +1038,13 @@ function drawBug(b) {
   const fading = b.life !== Infinity && b.life < 1.2 ? clamp(b.life / 1.2, 0.15, 1) : 1;
   const s = (0.6 + b.spawnT * 0.4) * (b.life !== Infinity ? 1 + Math.sin(G.t * 8) * 0.05 : 1);
   ctx.save();
-  ctx.globalAlpha = fading;
+  ctx.globalAlpha = fading * (b.phVis === undefined ? 1 : b.phVis);
   ctx.translate(b.x, b.y);
   ctx.rotate(b.head);
   ctx.scale(s, s);
 
-  // shadow (skipped while a ghost moth is phased out: it hides entirely)
-  if (!b.phHidden) {
+  // shadow (the ghost moth's fades with it)
+  if (b.phVis === undefined || b.phVis > 0.3) {
     ctx.fillStyle = 'rgba(0,0,0,0.10)';
     ctx.beginPath();
     ctx.ellipse(2, 4, b.r * 1.05, b.r * 0.9, 0, 0, TAU);
@@ -1226,8 +1231,7 @@ function drawBug(b) {
       ctx.beginPath(); ctx.moveTo(b.r * 1.1, b.r * 0.1); ctx.lineTo(b.r * 1.7, b.r * 0.5); ctx.stroke();
       break;
     case 'ghostmoth':
-      if (b.phHidden) break;   // fully invisible while phased out
-      // a pale, translucent moth with a faint trailing haze as it fades in
+      // a pale, translucent moth; while phased out it is only a very faint outline
       drawWings(b, flap, 'rgba(220,230,255,0.75)');
       ctx.fillStyle = 'rgba(236,240,255,0.85)';
       ctx.beginPath(); ctx.ellipse(0, 0, b.r * 0.55, b.r * 0.3, 0, 0, TAU); ctx.fill();
