@@ -830,7 +830,9 @@ function updateEnergy(dt) {
   G.energyMax = Math.min(CFG.ENERGY_MAX, CFG.ENERGY_MAX_START + CFG.ENERGY_MAX_GROWTH * G.elapsed);
   if (G.energy > G.energyMax) G.energy = G.energyMax;
   const calm = G.buffs.calm > 0;           // calm buff: only 20% of the normal drain
-  const drain = (CFG.DRAIN_BASE + CFG.DRAIN_RAMP * G.elapsed) * (calm ? CFG.BUFF_CALM_DRAIN : 1);
+  // drain grows with time AND with how many bugs were caught (late game gets tighter)
+  const drain = (CFG.DRAIN_BASE + CFG.DRAIN_RAMP * G.elapsed + CFG.DRAIN_PER_CATCH * G.caught)
+    * (calm ? CFG.BUFF_CALM_DRAIN : 1);
   G.energy -= drain * dt;
   if (G.energy <= 0) {
     G.energy = 0;
