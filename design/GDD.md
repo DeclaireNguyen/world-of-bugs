@@ -50,8 +50,8 @@ Chọn map ở màn hình title (lưu vào `netdrop_map`). Mỗi map đổi bả
 
 | Map | Tông màu | Ghi chú |
 |---|---|---|
-| `meadow` | xanh cỏ sáng trên nền nâu rêu | map gốc. `roster` đổi cast: beetle → **stick bug**. |
-| `night` | xanh đêm tối (`#0d0b1a`), sân xanh thẫm, hoa tím | khó hơn: `SPAWN_MIN` 0.42, `DRAIN_BASE` 4.42, `FIELD_GROWTH` 0.0023, `BUG_CAP_STEP` 1.2. `roster`: fly → **cricket**, bee → **ghostmoth**, grasshopper → **spider**. `bugVariants` chỉ đổi màu moth/butterfly và base speed của beetle. |
+| `meadow` | xanh cỏ sáng trên nền nâu rêu | map gốc, dùng giá trị gốc: `SPAWN_MIN` 0.50, `DRAIN_BASE` 2.5, `FIELD_GROWTH` 0.0020, `BUG_CAP_STEP` 1. `roster` đổi cast: beetle → **stick bug**. |
+| `night` | xanh đêm tối (`#0d0b1a`), sân xanh thẫm, hoa tím | khó hơn: `SPAWN_MIN` 0.42, `DRAIN_BASE` 3.4, `FIELD_GROWTH` 0.0023, `BUG_CAP_STEP` 1.2. `roster`: fly → **cricket**, bee → **ghostmoth**, grasshopper → **spider**. `bugVariants` chỉ đổi màu moth/butterfly và base speed của beetle. |
 
 Override map được ghi đè trực tiếp lên `CFG` lúc `applyMap`, khôi phục từ bảng `BASE` trong `game.js` khi đổi map.
 Variant bọ không đụng vào `CFG.BUGS`: mỗi con bọ mang bản `stats`/`vc` (màu) riêng lúc spawn.
@@ -210,13 +210,13 @@ Mỗi map có một cast riêng: roster đổi vài con trong pool cơ bản.
 
 **Map Meadow (sáng)** — map gốc, dễ hơn.
 - Pool: moth, butterfly (có sẵn) → fly (tier 2) → **stick** (tier 3, thay beetle) → bee (tier 4) → grasshopper (tier 5).
-- Không có override độ khó: dùng toàn bộ giá trị gốc của `CFG`.
+- Không có override độ khó: dùng toàn bộ giá trị gốc của `CFG` (`SPAWN_MIN` 0.50, `DRAIN_BASE` 2.5, `FIELD_GROWTH` 0.0020, `BUG_CAP_STEP` 1).
 - Bảng màu: sân xanh cỏ (`#a9c964`), viền `#8fb24b`, hoa vàng (`#f2c14a` / `#e09a2d`), nền nâu rêu `#26261f`.
 - Đặc trưng: stick bug ngụy trang gần như hòa vào sân; grasshopper lao theo nhịp.
 
 **Map Night Bog (tối)** — khó hơn.
 - Pool: moth, butterfly (đổi màu tím/hồng) → cricket (tier 2, thay fly) → beetle (tier 3) → ghostmoth (tier 4, thay bee) → spider (tier 5, thay grasshopper).
-- Override độ khó: `SPAWN_MIN` 0.42, `DRAIN_BASE` 4.42, `FIELD_GROWTH` 0.0023, `BUG_CAP_STEP` 1.2.
+- Override độ khó: `SPAWN_MIN` 0.42, `DRAIN_BASE` 3.4, `FIELD_GROWTH` 0.0023, `BUG_CAP_STEP` 1.2.
 - Bảng màu: sân xanh thẫm (`#3b4a5e`), viền `#26364a`, hoa tím (`#7a6bd8` / `#4a3fa0`), nền gần đen `#0d0b1a`.
 - `bugVariants`: đổi màu moth/butterfly và tốc độ beetle (52).
 - Đặc trưng: ghostmoth mờ gần như tàng hình, spider treo tơ lên xuống.

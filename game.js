@@ -1115,14 +1115,14 @@ function drawBug(b) {
       ctx.beginPath(); ctx.ellipse(2, 0, b.r * 0.45, b.r * 0.28, 0, 0, TAU); ctx.fill();
       break;
     case 'butterfly': {
-      // four wings, upper pair larger, anchored to the body
+      // four wings: upper pair larger, lower pair close behind, all anchored to the body
       const wc = b.vc ? b.vc.wing : '#f4f6f2';
       ctx.fillStyle = wc;
       for (const side of [-1, 1]) {
         ctx.save();
         ctx.rotate(side * flap * 0.45);
         ctx.beginPath(); ctx.ellipse(b.r * 0.15, side * b.r * 0.5, b.r * 0.62, b.r * 0.46, side * 0.25, 0, TAU); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(-b.r * 0.25, side * b.r * 0.42, b.r * 0.45, b.r * 0.34, -side * 0.3, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-b.r * 0.35, side * b.r * 0.55, b.r * 0.55, b.r * 0.42, -side * 0.3, 0, TAU); ctx.fill();
         ctx.restore();
       }
       // body along the heading
@@ -1352,12 +1352,14 @@ function drawBug(b) {
     }
   }
 
-  // antennae
+  // antennae (butterfly and stick bug draw their own - or none)
+  if (b.type !== 'butterfly' && b.type !== 'stick') {
   ctx.strokeStyle = '#33332a'; ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(b.r * 0.8, -2); ctx.lineTo(b.r * 1.18, -6);
   ctx.moveTo(b.r * 0.8, 2); ctx.lineTo(b.r * 1.18, 6);
   ctx.stroke();
+  }
   ctx.restore();
 
   // swarm tint: a purple glow around bugs spawned while the swarm buff is active
@@ -2306,3 +2308,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 })();
+

@@ -86,7 +86,7 @@ window.CFG = {
       },
       overrides: {
         SPAWN_MIN: 0.42,
-        DRAIN_BASE: 4.42,          // the bar runs out a little sooner
+        DRAIN_BASE: 3.4,           // the bar runs out sooner than on the meadow
         FIELD_GROWTH: 0.0023,
         BUG_CAP_STEP: 1.2,
       },
