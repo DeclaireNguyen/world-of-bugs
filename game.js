@@ -1043,20 +1043,20 @@ function drawField() {
 
 /* ==================== drawing: bugs ==================== */
 function drawWings(b, flap, col1, col2) {
-  // hinge exactly at the wing root, slightly behind mid-body; the sweep is
-  // symmetric around a neutral pose and kept small so the wings neither swing
-  // behind the body nor lean forward over the head
-  const sweep = (flap - 0.55) * 0.6;
-  const lift = 0.85 + 0.15 * clamp((flap - 0.2) / 0.7, 0, 1);
+  // hinge at the wing root; flap sweeps symmetrically around a nearly neutral
+  // pose (a positive-only sweep pushed both wings backwards) and tilts the
+  // wing laterally instead of swinging it behind the body
+  const sweep = (flap - 0.55) * 1.1;
+  const tilt = 0.75 + 0.25 * clamp((flap - 0.2) / 0.7, 0, 1);
   const wing = (side, len, wid, color, alpha) => {
     ctx.save();
-    ctx.translate(-b.r * 0.05, side * b.r * 0.1);
-    ctx.rotate(side * sweep);
-    ctx.scale(1, lift);
+    ctx.translate(b.r * 0.08, side * b.r * 0.06);
+    ctx.rotate(side * (0.1 + sweep));
+    ctx.scale(1, tilt);
     ctx.globalAlpha *= alpha == null ? 0.92 : alpha;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.ellipse(0, side * b.r * 0.55, len, wid, side * 0.12, 0, TAU);
+    ctx.ellipse(0, side * b.r * 0.58, len, wid, side * 0.35, 0, TAU);
     ctx.fill();
     ctx.restore();
   };
@@ -1765,16 +1765,11 @@ function drawMenu() {
     ctx.fillText(String(Math.round(G.overShown)), CFG.BASE_W / 2, 250);
 
     const earned = (G.lastMoney || 0) + (G.lastSurvival || 0);
-    drawCoin(CFG.BASE_W / 2 - 34, 296, 12);
+    drawCoin(CFG.BASE_W / 2 - 34, 306, 12);
     ctx.textAlign = 'left';
     ctx.fillStyle = C.coin;
     ctx.font = '800 24px system-ui, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('+' + earned, CFG.BASE_W / 2 - 14, 297);
-    // total money right under it (wallet already includes this run)
-    drawCoin(CFG.BASE_W / 2 - 28, 322, 8);
-    ctx.fillStyle = 'rgba(255,255,255,0.62)';
-    ctx.font = '800 16px system-ui, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText(String(wallet.money), CFG.BASE_W / 2 - 14, 323);
+    ctx.fillText('+' + earned, CFG.BASE_W / 2 - 14, 307);
     ctx.textAlign = 'center';
 
     const medal = medalFor(G.score);
@@ -1840,7 +1835,7 @@ function drawMenu() {
   ctx.fillText(String(wallet.money), CFG.BASE_W / 2 - 22, rowY + 1);
 
   // album button (left of centre) + shop button (right of centre, hidden while buffs are off)
-  const abX = CFG.BASE_W / 2 - 120, shX = CFG.BASE_W / 2 + 120;
+  const abX = CFG.BUFFS_ENABLED ? CFG.BASE_W / 2 - 120 : CFG.BASE_W / 2, shX = CFG.BASE_W / 2 + 120;
   drawAlbumButton(abX, rowY);
   G.titleRects.push({ x: abX - 66, y: rowY - 20, w: 132, h: 40, act: 'album' });
   if (CFG.BUFFS_ENABLED) {
