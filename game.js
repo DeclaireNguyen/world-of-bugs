@@ -1043,18 +1043,25 @@ function drawField() {
 
 /* ==================== drawing: bugs ==================== */
 function drawWings(b, flap, col1, col2) {
-  const wing = (side, len, wid, rot, color, alpha) => {
+  // hinge at the wing root; flap sweeps symmetrically around a nearly neutral
+  // pose (a positive-only sweep pushed both wings backwards) and tilts the
+  // wing laterally instead of swinging it behind the body
+  const sweep = (flap - 0.55) * 1.1;
+  const tilt = 0.75 + 0.25 * clamp((flap - 0.2) / 0.7, 0, 1);
+  const wing = (side, len, wid, color, alpha) => {
     ctx.save();
-    ctx.rotate(side * flap * rot);
+    ctx.translate(b.r * 0.08, side * b.r * 0.06);
+    ctx.rotate(side * (0.1 + sweep));
+    ctx.scale(1, tilt);
     ctx.globalAlpha *= alpha == null ? 0.92 : alpha;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.ellipse(-2, side * b.r * 0.6, len, wid, side * 0.35, 0, TAU);
+    ctx.ellipse(0, side * b.r * 0.58, len, wid, side * 0.35, 0, TAU);
     ctx.fill();
     ctx.restore();
   };
-  wing(-1, b.r * 0.95, b.r * 0.55, 0.55, col1);
-  wing(1, b.r * 0.95, b.r * 0.55, 0.55, col2 || col1);
+  wing(-1, b.r * 0.95, b.r * 0.55, col1);
+  wing(1, b.r * 0.95, b.r * 0.55, col2 || col1);
 }
 
 function drawBug(b) {
