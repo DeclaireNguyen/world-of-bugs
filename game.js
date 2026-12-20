@@ -1050,14 +1050,13 @@ function drawWings(b, flap, col1, col2) {
   const tilt = 0.85 + 0.15 * clamp((flap - 0.2) / 0.7, 0, 1);
   const wing = (side, len, wid, color, alpha) => {
     ctx.save();
-    // root sits at the head end; the wing fans out backwards from there
-    ctx.translate(b.r * 0.28, side * b.r * 0.06);
-    ctx.rotate(side * (0.15 + sweep));
+    ctx.translate(b.r * 0.08, side * b.r * 0.06);
+    ctx.rotate(side * (0.1 + sweep));
     ctx.scale(1, tilt);
     ctx.globalAlpha *= alpha == null ? 0.92 : alpha;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.ellipse(-len * 0.6, side * wid * 0.5, len, wid, side * 0.42, 0, TAU);
+    ctx.ellipse(0, side * b.r * 0.58, len, wid, side * 0.35, 0, TAU);
     ctx.fill();
     ctx.restore();
   };
@@ -1135,17 +1134,17 @@ function drawBug(b) {
       const fw = 0.72 + 0.28 * Math.abs(Math.sin(fl));
       const hw = 0.72 + 0.28 * Math.abs(Math.sin(fl - 0.6));
       for (const side of [-1, 1]) {
-        // forewing: rooted at the head end, fanning backwards
+        // forewing
         ctx.save();
-        ctx.translate(b.r * 0.28, side * b.r * 0.08);
-        ctx.scale(0.72 + 0.28 * fw, 1);
-        ctx.beginPath(); ctx.ellipse(-b.r * 0.32, side * b.r * 0.4, b.r * 0.6, b.r * 0.44, side * 0.35, 0, TAU); ctx.fill();
+        ctx.translate(b.r * 0.12, side * b.r * 0.1);
+        ctx.scale(0.4 + 0.6 * fw, 1);
+        ctx.beginPath(); ctx.ellipse(b.r * 0.08, side * b.r * 0.45, b.r * 0.6, b.r * 0.44, side * 0.25, 0, TAU); ctx.fill();
         ctx.restore();
-        // hindwing, rooted just behind and flapping slightly behind the forewing
+        // hindwing, hinged further back and flapping slightly behind
         ctx.save();
-        ctx.translate(b.r * 0.05, side * b.r * 0.08);
-        ctx.scale(0.72 + 0.28 * hw, 1);
-        ctx.beginPath(); ctx.ellipse(-b.r * 0.42, side * b.r * 0.36, b.r * 0.52, b.r * 0.38, side * 0.2, 0, TAU); ctx.fill();
+        ctx.translate(-b.r * 0.18, side * b.r * 0.1);
+        ctx.scale(0.4 + 0.6 * hw, 1);
+        ctx.beginPath(); ctx.ellipse(-b.r * 0.18, side * b.r * 0.42, b.r * 0.52, b.r * 0.38, -side * 0.3, 0, TAU); ctx.fill();
         ctx.restore();
       }
       // body along the heading
@@ -1252,15 +1251,17 @@ function drawBug(b) {
       ctx.save();
       ctx.rotate(Math.sin(G.t * 1.6 + b.phase) * 0.05);
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      // three pairs of legs, each with an elbow
+      // three pairs of legs, each with an elbow, stepping one after another
       ctx.strokeStyle = limb; ctx.lineWidth = 2.6;
       for (const side of [-1, 1]) {
         for (const leg of [[-L * 0.5, -0.4], [0, 0.2], [L * 0.45, 0.8]]) {
           const ox = leg[0], dir = leg[1];
+          // legs shuffle: each pair offsets its phase so they never move in lockstep
+          const step = Math.sin(G.t * 5 + b.phase + ox * 0.02 + (side > 0 ? Math.PI : 0)) * b.r * 0.14;
           ctx.beginPath();
           ctx.moveTo(ox, side * b.r * 0.08);
-          ctx.lineTo(ox + dir * b.r * 0.35, side * b.r * 0.7);
-          ctx.lineTo(ox + dir * b.r * 0.55 - b.r * 0.3, side * b.r * 1.25);
+          ctx.lineTo(ox + dir * b.r * 0.35 + step, side * b.r * 0.7);
+          ctx.lineTo(ox + dir * b.r * 0.55 - b.r * 0.3 + step * 1.6, side * b.r * 1.25);
           ctx.stroke();
         }
       }
@@ -1278,6 +1279,15 @@ function drawBug(b) {
       // head
       ctx.fillStyle = body;
       ctx.beginPath(); ctx.ellipse(L * 0.78, 0, b.r * 0.28, b.r * 0.2, 0, 0, TAU); ctx.fill();
+      // antennae, in the same green tint as the body - they twitch as it walks
+      ctx.strokeStyle = body; ctx.lineWidth = 1.8;
+      for (const side of [-1, 1]) {
+        const wag = Math.sin(G.t * 3.2 + b.phase + side) * 0.12;
+        ctx.beginPath();
+        ctx.moveTo(L * 0.86, side * b.r * 0.06);
+        ctx.quadraticCurveTo(L * 1.1, side * b.r * (0.22 + wag), L * 1.35, side * b.r * (0.3 + wag));
+        ctx.stroke();
+      }
       ctx.restore();
       break;
     }
