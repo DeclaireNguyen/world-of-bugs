@@ -1049,8 +1049,8 @@ function drawBug(b) {
   ctx.rotate(b.head);
   ctx.scale(s, s);
 
-  // shadow (the ghost moth's fades with it)
-  if (b.phVis === undefined || b.phVis > 0.3) {
+  // shadow (no shadow for the stick bug - it's the camouflaged type - and none while the ghost moth fades)
+  if ((b.phVis === undefined || b.phVis > 0.3) && b.type !== 'stick') {
     ctx.fillStyle = 'rgba(0,0,0,0.10)';
     ctx.beginPath();
     ctx.ellipse(2, 4, b.r * 1.05, b.r * 0.9, 0, 0, TAU);
@@ -1181,7 +1181,7 @@ function drawBug(b) {
         const ch = s => Math.max(0, Math.min(255, Math.round(((n >> s) & 255) * k)));
         return 'rgb(' + ch(16) + ',' + ch(8) + ',' + ch(0) + ')';
       };
-      const body = shade(fc, 0.78), limb = shade(fc, 0.64), joint = shade(fc, 0.52);
+      const body = shade(fc, 0.93), limb = shade(fc, 0.86), joint = shade(fc, 0.78);
       const L = b.r * 2.2;
       ctx.save();
       ctx.rotate(Math.sin(G.t * 1.6 + b.phase) * 0.05);

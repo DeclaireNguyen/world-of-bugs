@@ -134,8 +134,8 @@ Chỉ có con số hiển thị ở HUD và highscore là số bọ.
 |---|---|
 | Bắt đầu | `ENERGY_START` = 80 (0.8 thanh), bị kẹp theo trần hiện tại |
 | Trần lúc đầu | `ENERGY_MAX_START` = 99, mỗi giây +0.3 tới `ENERGY_MAX` = 400 (4 thanh) |
-| Hao cơ bản | `DRAIN_BASE` = 2.5 / giây |
-| Gia tốc hao | `DRAIN_RAMP` = 0.035 / giây cho mỗi giây sống |
+| Hao cơ bản | `DRAIN_BASE` = 2.0 / giây |
+| Gia tốc hao | `DRAIN_RAMP` = 0.025 / giây cho mỗi giây sống |
 | Hồi khi bắt bọ thường | **đúng bằng tổng điểm bọ × multi multiplier** (moth/butterfly 4, fly 6, bee 8, beetle 12, grasshopper/spider 20...) |
 | Hồi khi bắt bọ tiền / bọ buff | 10% trần thanh hiện tại (`ENERGY_PICKUP_FRAC`) |
 | Phạt khi thả trượt (không bắt được con nào) | `MISS_PENALTY_FRAC` = 0.10 → mất 10% trần thanh hiện tại |
@@ -195,7 +195,7 @@ và mỗi bọ thuộc một **tier** độ khó:
 
 | Tier | Loại | Tốc độ | Bán kính | Archetype | Đặc trưng |
 |---|---|---|---|---|---|
-| 3 | stick | 26 | 24 | `drifter` | bay lượn chậm bình thường; thân dài nhiều đốt, 6 chân khớp, râu lượn sóng |
+   | 3 | stick | 26 | 14 | `drifter` | bay lượn chậm bình thường; màu gần như hòa vào sân (ngụy trang), không có bóng; thân dài nhiều đốt, 6 chân khớp, râu lượn sóng |
 | 2 | cricket | 46 (lúc nhảy ×2.4) | 14 | `hopper` | nhảy 0.28 s rồi đứng yên 0.55 s, lặp lại; hướng nhảy xen kẽ trái/phải quanh một trục xoay chậm |
 | 4 | ghostmoth | 49 | 15 | `phaser` | hiện 1.5 s rồi **mờ gần như tàng hình** 4 s (còn ~5% độ hiện, fade mượt); vẫn bắt được |
 | 5 | spider | 40 | 15 | `swinger` | tụt xuống trên tơ, chỉ đi lên/xuống theo phương thẳng đứng, rồi rút lên và thả chỗ khác |
@@ -260,10 +260,10 @@ Cap chỉ tăng **từng bước một** theo số bọ đã bắt, nên mỗi l
 |---|---|---|
 | `WAVE_SECONDS` | 20 s | Mỗi wave dài 20 giây (có âm chuông) |
 | `SPAWN_BASE` | 2.4 s | Khoảng cách spawn khi cap = 2 (giới hạn theo cap) |
-| `SPAWN_CAP_EXP` | 0.5 | Số mũ: spawn tỉ lệ thuận với cap nhưng dưới tuyến tính |
+| `SPAWN_CAP_EXP` | 0.55 | Số mũ: spawn tỉ lệ thuận với cap nhưng dưới tuyến tính |
 | `SPAWN_MIN` | 0.50 s | Sàn của cả hai giới hạn |
-| `SPAWN_MIN_START` | 1.60 s | Giới hạn thời gian lúc bắt đầu |
-| `SPAWN_MIN_RAMP` | 0.020 | Giới hạn thời gian giảm dần mỗi giây sống |
+| `SPAWN_MIN_START` | 2.3 s | Giới hạn thời gian lúc bắt đầu |
+| `SPAWN_MIN_RAMP` | 0.015 | Giới hạn thời gian giảm dần mỗi giây sống |
 | `BUG_CAP_BASE` | 2 | Cap khởi điểm |
 | `BUG_CAP_STEP` | 1 | Mỗi bậc cap đắt dần: +1 con (tổng 1) → +2 (tổng 3) → +3 (tổng 6)… cap 2 → 3 → 4 → 5; map tối 1.2 |
 | `BUG_CAP_MAX` | 24 | Trần |
@@ -274,8 +274,8 @@ Cap chỉ tăng **từng bước một** theo số bọ đã bắt, nên mỗi l
 ```
 target        = 2 + 0.5 × (wave − 1)                // chỉ dùng cho hiển thị
 spawnInterval = max( timeLimit, capLimit )
-timeLimit     = max(0.50, 1.60 − 0.020 × giây_đã_sống)
-capLimit      = 2.4 × (2 / cap) ^ 0.5
+timeLimit     = max(0.50, 2.3 − 0.015 × giây_đã_sống)
+capLimit      = 2.4 × (2 / cap) ^ 0.55
 cap           = 2 + số_bậc_lớn_nhất_sao_cho step × n(n+1)/2 ≤ tổng_bọ_đã_bắt   // mỗi bậc +1 con
 speedMult     = min(1.9, 1 + 0.035 × (wave−1) + 0.0004 × score)
 ```
@@ -285,11 +285,11 @@ nên tốc độ nới cap ổn định. Wave chỉ còn là đồng hồ: nó �
 `CATCH_CARRY` (50%) số bọ đã bắt giữ lại khi sang wave mới.
 
 **Hai giới hạn spawn là AND, không phải OR** — khoảng cách spawn lấy cái **chậm hơn** của hai cái:
-- *Giới hạn theo cap*: cap càng lớn thì bọ càng được lấp nhanh, nhưng dưới tuyến tính (số mũ 0.5).
-- *Giới hạn theo thời gian*: bắt đầu ở 1.60 s, giảm 0.020 mỗi giây, chạm đáy 0.50 s sau ~55 s.
+- *Giới hạn theo cap*: cap càng lớn thì bọ càng được lấp nhanh, nhưng dưới tuyến tính (số mũ 0.55).
+- *Giới hạn theo thời gian*: bắt đầu ở 2.3 s, giảm 0.015 mỗi giây, chạm đáy 0.50 s sau ~120 s.
 
-Vì cap tăng rất nhanh, giới hạn thời gian chính là thứ giữ đầu game thưa thớt: ở 0 s, dù cap đã cao thì spawn vẫn cách 1.60 s.
-Ví dụ: t=0 s → 1.60 s; t=30 s → 1.00 s; t=60 s trở đi: cap 8 → 1.20 s, cap 12 → 0.98 s, cap 16 → 0.85 s, cap 24 → 0.69 s.
+Vì cap tăng rất nhanh, giới hạn thời gian chính là thứ giữ đầu game thưa thớt: ở 0 s, dù cap đã cao thì spawn vẫn cách 2.3 s.
+Ví dụ: t=0 s → 2.3 s; t=60 s → 1.40 s; t=120 s trở đi: cap 8 → 1.12 s, cap 12 → 0.90 s, cap 16 → 0.77 s, cap 24 → 0.62 s.
 
 Bọ spawn thành cụm ở một vị trí ngẫu nhiên trong sân, không quá cap.
 
