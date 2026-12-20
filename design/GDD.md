@@ -182,48 +182,33 @@ Mỗi bọ thường có **1/10000 cơ hội (`SHINY_ODDS`) là biến thể shi
 | buff_calm | 133 | 14 | 0 | `evader` | buff giảm 80% tốc độ hao sinh mệnh |
 
 ### Thứ tự xuất hiện theo từng map
-Mỗi map có cast riêng (roster đổi vài con). Thứ tự dưới đây theo `INTRO_CAP` (mục "Chọn loại bọ"):
+Mỗi map có cast riêng (roster đổi vài con). Thứ tự mở khoá theo `INTRO_CAP` (mục "Chọn loại bọ"),
+và mỗi bọ thuộc một **tier** độ khó:
 
-**Map Meadow (sáng)**
-1. moth, butterfly (có sẵn)
-2. **fly** (cap ≥ 5)
-3. **bee** (cap ≥ 8)
-4. **stick** (cap ≥ 12) — thay beetle; archetype `drifter`
+| Tier | Mở khi cap ≥ | Map Meadow (sáng) | Map Night Bog (tối) | Điểm |
+|---|---|---|---|---|
+| 1 | có sẵn | moth, butterfly | moth, butterfly (đổi màu tím/hồng) | 4 |
+| 2 | 5 | fly | cricket | 5 |
+| 3 | 8 | beetle | stick | 6 |
+| 4 | 12 | bee | ghostmoth | 8 |
+| 5 | 16 | grasshopper | spider | 10 |
 
-   | Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
-   |---|---|---|---|---|---|
-   | stick | 26 | 24 | 12 | `drifter` | bay lượn chậm bình thường; thân dài nhiều đốt, 6 chân khớp, râu lượn sóng |
-5. **grasshopper** (cap ≥ 16) — con cuối, dạng `dasher` nhanh nhất
-
-**Map Night Bog (tối)**
-1. moth, butterfly (có sẵn, đổi màu tím/hồng)
-2. **cricket** (cap ≥ 5) — thay fly
-
-   | Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
-   |---|---|---|---|---|---|
-   | cricket | 46 (lúc nhảy ×2.4) | 14 | 6 | `hopper` | nhảy 0.28 s rồi đứng yên 0.55 s, lặp lại; hướng nhảy xen kẽ trái/phải quanh một trục xoay chậm |
-3. **ghostmoth** (cap ≥ 8) — thay bee
-
-   | Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
-   |---|---|---|---|---|---|
-   | ghostmoth | 49 | 15 | 8 | `phaser` | hiện 1.5 s rồi **mờ gần như tàng hình** 4 s (còn ~5% độ hiện, fade mượt); vẫn bắt được |
-4. **beetle** (cap ≥ 12) — giữ nguyên, nhanh hơn 30%
-5. **spider** (cap ≥ 16) — thay grasshopper
-
-   | Loại | Tốc độ | Bán kính | Điểm | Archetype | Đặc trưng |
-   |---|---|---|---|---|---|
-   | spider | 40 | 15 | 20 | `swinger` | tụt xuống trên tơ, chỉ đi lên/xuống theo phương thẳng đứng, rồi rút lên và thả chỗ khác |
+| Tier | Loại | Tốc độ | Bán kính | Archetype | Đặc trưng |
+|---|---|---|---|---|---|
+| 3 | stick | 26 | 24 | `drifter` | bay lượn chậm bình thường; thân dài nhiều đốt, 6 chân khớp, râu lượn sóng |
+| 2 | cricket | 46 (lúc nhảy ×2.4) | 14 | `hopper` | nhảy 0.28 s rồi đứng yên 0.55 s, lặp lại; hướng nhảy xen kẽ trái/phải quanh một trục xoay chậm |
+| 4 | ghostmoth | 49 | 15 | `phaser` | hiện 1.5 s rồi **mờ gần như tàng hình** 4 s (còn ~5% độ hiện, fade mượt); vẫn bắt được |
+| 5 | spider | 40 | 15 | `swinger` | tụt xuống trên tơ, chỉ đi lên/xuống theo phương thẳng đứng, rồi rút lên và thả chỗ khác |
 
 ### Triết lý cân bằng
 Mọi bọ đều "bắt là xong", nên độ khó đến từ **khả năng đoán trước** và **cách chúng di chuyển**:
 
 - **Độ khó nằm ở di chuyển**: fly rẽ theo chu kỳ nhưng hai hướng chỉ chênh 20–45° (dễ đoán hơn trước), grasshopper lao theo nhịp,
   evader nhanh và nảy tường. moth/butterfly/bee chậm và dễ đọc hơn → điểm thấp.
-- **Điểm tỉ lệ với độ khó** chứ không theo kích thước: moth/butterfly 4, fly 6, bee 8, beetle 12, grasshopper/spider 20.
+- **Điểm tỉ lệ với độ khó** chứ không theo kích thước, chia theo tier: moth/butterfly 4, fly/cricket 5, beetle/stick 6, bee/ghostmoth 8, grasshopper/spider 10.
 - **Mọi bọ trong pool spawn đều nhau** (không còn trọng số theo điểm).
-- **Beetle là bọ giáp theo nhịp**: mai mở **5.0 s** (bắt được), đóng **2.0 s** (lưới dội ra, có âm "clang"
-  và dấu ×, không mất thêm sinh mệnh), báo trước **0.5 s** bằng nhấp nháy. Khi mai đóng, nó bò chậm lại
-  (hệ số 0.45) vì mai nặng. Nhìn là phân biệt được: mai đóng = khối dome tối liền, đường nối dày;
+- **Beetle là bọ giáp theo nhịp**: mai mở **4.5 s** (bắt được), đóng **2.5 s** (lưới dội ra, có âm "clang"
+  và dấu ×, không mất thêm sinh mệnh), báo trước **1 s** bằng nhấp nháy. Tốc độ không đổi khi đóng mai. Nhìn là phân biệt được: mai đóng = khối dome tối liền, đường nối dày;
   mai mở = cánh tách hai bên, lộ thân sáng vàng phát sáng. Đây là con bọ dạy người chơi canh nhịp,
   không chỉ kéo to.
 - **fly xuất hiện từ wave 2** để wave đầu chỉ có bọ hiền, tránh mở màn quá gắt.
@@ -233,7 +218,7 @@ Tốc độ thực tế = `speed × speedMult`.
 ### Archetype
 - **drifter** (`moth`): hướng xoay theo sine, bị kéo về phía sân khi ra biên.
 - **floater** (`butterfly`): hai dao động sine khác tần số quanh điểm neo; điểm neo trôi nhẹ.
-- **orbiter** (`bee`): chuyển động tròn đều quanh điểm neo, neo trôi chậm.
+- **orbiter** (`bee`): quỹ đạo hình số 8 (Lissajous 1:2) quanh điểm neo trôi chậm, nhịp bay chuẩn theo tốc độ.
 - **zigzag** (`fly`): đường tam giác lặp lại — chạy thẳng `turnEvery` giây, rồi rẽ góc ngẫu nhiên 60–120°.
   Trước khi rẽ có pha telegraph (giảm tốc, vẫy cánh), nên đường đi đọc được.
 - **tank** (`beetle`): bay thẳng, phản xạ ở tường.
