@@ -189,7 +189,7 @@ và mỗi bọ thuộc một **tier** độ khó:
 |---|---|---|---|---|
 | 1 | có sẵn | moth, butterfly | moth, butterfly (đổi màu tím/hồng) | 4 |
 | 2 | 5 | fly | cricket | 5 |
-| 3 | 8 | beetle | stick | 6 |
+| 3 | 8 | stick | beetle | 6 |
 | 4 | 12 | bee | ghostmoth | 8 |
 | 5 | 16 | grasshopper | spider | 10 |
 
@@ -241,7 +241,7 @@ Bọ mới mở khoá theo **cap bọ lớn nhất đã đạt trong ván** (`ca
 | beetle | 8 |
 | grasshopper | 16 |
 
-Map tối dùng roster thay thế: fly → cricket, bee → ghostmoth, grasshopper → spider (cùng ngưỡng cap).
+Map sáng dùng roster thay thế: beetle → stick. Map tối thay: fly → cricket, bee → ghostmoth, grasshopper → spider (cùng ngưỡng cap).
 
 Nhờ vậy người chơi giỏi (bắt nhiều, cap cao) gặp bọ mới nhanh hơn người chơi chậm,
 và việc "giới thiệu bọ mới" phụ thuộc đúng vào áp lực thực tế của ván.
