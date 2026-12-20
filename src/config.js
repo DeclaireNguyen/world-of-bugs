@@ -25,9 +25,9 @@ window.CFG = {
   // survival: the energy bar - fills on catches, always drains, drains faster over time
   // Energy is measured in hundredths of a bar (x100 scale): 100 = one full bar,
   // so the bar can hold up to 2.0 bars worth = 200.
-  ENERGY_START: 80, ENERGY_MAX: 200,
+  ENERGY_START: 80, ENERGY_MAX: 400,
   ENERGY_MAX_START: 99, ENERGY_MAX_GROWTH: 0.3,  // the bar's ceiling starts low and grows to ENERGY_MAX
-  DRAIN_BASE: 2.5, DRAIN_RAMP: 0.03,
+  DRAIN_BASE: 2.5, DRAIN_RAMP: 0.5,
   ENERGY_PICKUP_FRAC: 0.10,           // coin / buff bugs: a flat 10% of the bar
   MISS_PENALTY_FRAC: 0.10,            // energy lost on an empty drop = 10% of the bar's current maximum
 
